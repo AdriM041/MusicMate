@@ -1072,13 +1072,50 @@
       }
     }
 
+    function setAuthGateVisible(showAuthGate) {
+      const gate = document.getElementById('authGateScreen');
+      const shell = document.getElementById('appShell');
+      if (gate) gate.classList.toggle('hidden', !showAuthGate);
+      if (shell) shell.classList.toggle('hidden', showAuthGate);
+    }
+
     window.exitGuestToAuthGate = function exitGuestToAuthGate() {
       isGuestMode = false;
       stopFirestoreListeners();
       updateGuestUiState();
-      setAuthGateVisible(false);
       window.switchTab('explore');
+      setAuthGateVisible(true);
     };
+
+    async function handleSignOutOrExitGuest(e) {
+      if (e) e.preventDefault();
+      if (isGuestMode && !firebaseUser) {
+        window.exitGuestToAuthGate();
+        return;
+      }
+      const currentUid = firebaseUser?.uid || auth.currentUser?.uid;
+      isGuestMode = false;
+      stopFirestoreListeners();
+      try {
+        if (currentUid) {
+          await set(ref(rtdb, `presence/${currentUid}`), { online: false, lastSeen: rtdbServerTimestamp() }).catch(() => {});
+        }
+        await signOut(auth);
+      } catch (err) {
+        showGateError(`Aviso al cerrar sesión: ${err.message}`);
+      } finally {
+        firebaseUser = null;
+        updateGuestUiState();
+        window.switchTab('explore');
+        setAuthGateVisible(true);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#btnSignOut')) {
+        handleSignOutOrExitGuest(e);
+      }
+    });
 
     function formatRelativeTime(ts) {
       if (!ts) return 'Ahora';
@@ -1115,13 +1152,6 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-
-    function setAuthGateVisible(hasSessionOrGuest) {
-      const gate = document.getElementById('authGateScreen');
-      const shell = document.getElementById('appShell');
-      if (gate) gate.classList.toggle('hidden', hasSessionOrGuest);
-      if (shell) shell.classList.toggle('hidden', !hasSessionOrGuest);
     }
 
     window.switchTab = function switchTab(tabName) {
@@ -2463,16 +2493,17 @@
           updateAccountHeaderCard();
           renderPendingInvitationsCard();
           renderConversationsInbox();
-          setAuthGateVisible(true);
-        } else {
           setAuthGateVisible(false);
+        } else {
+          updateGuestUiState();
+          setAuthGateVisible(true);
         }
         return;
       }
 
       isGuestMode = false;
       clearGateError();
-      setAuthGateVisible(true);
+      setAuthGateVisible(false);
       updateGuestUiState();
       startPublicCatalogListeners();
       startPrivateUserListeners(user.uid);
@@ -2605,7 +2636,7 @@
         renderPendingInvitationsCard();
         renderConversationsInbox();
         window.switchTab('explore');
-        setAuthGateVisible(true);
+        setAuthGateVisible(false);
       });
 
       document.querySelectorAll('.gate-auth-btn').forEach((btn) => {
@@ -2640,30 +2671,6 @@
           }
         } catch (err) {
           showGateError(`Error de acceso: ${err.message}`);
-        }
-      });
-
-      document.getElementById('btnSignOut')?.addEventListener('click', async (e) => {
-        e.preventDefault();
-        if (isGuestMode && !firebaseUser) {
-          window.exitGuestToAuthGate();
-          return;
-        }
-        const currentUid = firebaseUser?.uid || auth.currentUser?.uid;
-        isGuestMode = false;
-        stopFirestoreListeners();
-        try {
-          if (currentUid) {
-            await set(ref(rtdb, `presence/${currentUid}`), { online: false, lastSeen: rtdbServerTimestamp() }).catch(() => {});
-          }
-          await signOut(auth);
-        } catch (err) {
-          showGateError(`Aviso al cerrar sesión: ${err.message}`);
-        } finally {
-          firebaseUser = null;
-          updateGuestUiState();
-          setAuthGateVisible(false);
-          window.switchTab('explore');
         }
       });
 
