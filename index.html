@@ -282,16 +282,26 @@
       <section id="viewCommunity" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h1 class="font-display text-base font-bold text-zinc-100">Bandas</h1>
-            <p class="text-xs text-zinc-400">Explora bandas registradas, filtra, invita músicos por ID y abre su ficha.</p>
+            <h1 id="communityTitleLabel" class="font-display text-base font-bold text-zinc-100">Bandas</h1>
+            <p id="communitySubtitleLabel" class="text-xs text-zinc-400">Explora bandas registradas, filtra, invita músicos por ID y abre su ficha.</p>
           </div>
-          <button
-            id="btnToggleCreateBand"
-            type="button"
-            class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer shrink-0"
-          >
-            + Nueva banda
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btnFilterMyBandsOnly"
+              type="button"
+              onclick="toggleOnlyMyBandsFilter()"
+              class="px-2.5 py-1.5 rounded-xl bg-[#14171f] hover:bg-[#191d28] border border-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer"
+            >
+              Solo mis bandas
+            </button>
+            <button
+              id="btnToggleCreateBand"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer"
+            >
+              + Nueva banda
+            </button>
+          </div>
         </div>
 
         <!-- Buscador y filtros de bandas -->
@@ -614,10 +624,10 @@
         </div>
 
         <!-- Ficha de "Mis bandas" + editor de banda -->
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs">
+        <div id="myBandsSectionCard" class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <h2 class="font-display text-sm font-bold text-zinc-100">Mis bandas</h2>
-            <button type="button" onclick="switchTab('community')" class="font-mono text-[10px] text-amber-400 hover:underline cursor-pointer">Ver todas →</button>
+            <button type="button" onclick="openMyParticipatedBands()" class="font-mono text-[10px] text-amber-400 hover:underline cursor-pointer">Ver todas →</button>
           </div>
           <div id="myBandsList" class="divide-y divide-zinc-800/80 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden"></div>
 
@@ -767,9 +777,22 @@
             <div id="profileStylesChips" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Influencias</label>
-            <input id="editAccInfluences" type="text" placeholder="Ej. Foo Fighters, Turbonegro, Dead Kennedys" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <!-- Influencias con autocompletar -->
+          <div class="relative">
+            <label class="block text-zinc-400 mb-1">Influencias (autocompletar)</label>
+            <input
+              id="editAccInfluences"
+              type="text"
+              autocomplete="off"
+              oninput="renderInfluenceAutocomplete()"
+              onfocus="renderInfluenceAutocomplete()"
+              placeholder="Ej. Foo Fighters, Turbonegro, Dead Kennedys"
+              class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+            <div
+              id="influenceAutocompleteList"
+              class="hidden mt-1 rounded-xl bg-[#141720] border border-zinc-700/90 p-1.5 space-y-0.5 max-h-36 overflow-y-auto"
+            ></div>
           </div>
 
           <div>
@@ -777,9 +800,49 @@
             <input id="editAccContactEmail" type="email" placeholder="tu@correo.com" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Disponibilidad y equipo</label>
-            <textarea id="editAccBio" rows="2" placeholder="Local, amplis, días de ensayo..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
+          <!-- Disponibilidad separada por días de la semana y franja horaria aprox. -->
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2.5">
+            <span class="block font-mono text-[10px] uppercase text-amber-400">Disponibilidad para ensayar</span>
+
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1.5">Días de la semana</label>
+              <div id="profileAvailDaysGrid" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <div>
+              <label for="profileAvailTimeSlot" class="block text-[11px] text-zinc-400 mb-1">Franja horaria aproximada</label>
+              <select id="profileAvailTimeSlot" class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-amber-500">
+                <option value="Mañanas (09:00 - 13:00)">Mañanas (09:00 - 13:00)</option>
+                <option value="Mediodía (13:00 - 16:00)">Mediodía (13:00 - 16:00)</option>
+                <option value="Tardes (16:00 - 20:00)">Tardes (16:00 - 20:00)</option>
+                <option value="Noches (20:00 - 23:30)">Noches (20:00 - 23:30)</option>
+                <option value="Fines de semana · Mañanas/Tardes">Fines de semana · Mañanas/Tardes</option>
+                <option value="Flexible / A convenir">Flexible / A convenir</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Equipo fijo (sin texto abierto) -->
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2">
+            <span class="block font-mono text-[10px] uppercase text-amber-400">Equipo y logística (fijo)</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="flex items-center gap-2 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-200 cursor-pointer">
+                <input id="gearOwnInstrument" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+                <span class="truncate">Instrumento propio</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-200 cursor-pointer">
+                <input id="gearOwnAmp" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+                <span class="truncate">Ampli / PA propio</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-200 cursor-pointer">
+                <input id="gearOwnLocal" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+                <span class="truncate">Local de ensayo</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-200 cursor-pointer">
+                <input id="gearOwnVehicle" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+                <span class="truncate">Vehículo propio</span>
+              </label>
+            </div>
           </div>
 
           <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
@@ -982,6 +1045,17 @@
       }
     ];
 
+    const INFLUENCE_SUGGESTIONS = [
+      'The Ramones', 'The Clash', 'The Damned', 'Toy Dolls', 'La Polla Records',
+      'Kortatu', 'Berri Txarrak', 'Soziedad Alkoholika', 'Foo Fighters', 'Queens of the Stone Age',
+      'Kyuss', 'Fu Manchu', 'Sleep', 'Turbonegro', 'Dead Kennedys',
+      'Joy Division', 'The Cure', 'New Order', 'Molchat Doma', 'Arctic Monkeys',
+      'Idles', 'Fontaines D.C.', 'Turnstile', 'Extremoduro', 'Platero y Tú',
+      'Héroes del Silencio', 'Barricada', 'Ska-P', 'Rancid', 'Bad Religion'
+    ];
+
+    const WEEK_DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
     let firebaseUser = null;
     let isGuestMode = false;
     let bands = [];
@@ -993,12 +1067,22 @@
     let currentPeerProfile = null;
     let isPeerProfileOpen = false;
     let editingBandId = null;
+    let onlyMyBandsInCommunity = false;
     let unsubAds = null;
     let unsubBands = null;
     let unsubConversations = null;
     let unsubThreadMessages = null;
     let unsubInvitations = null;
     let selectedBandDetailId = null;
+
+    let selectedAvailDays = ['Mié', 'Jue'];
+    let selectedAvailTimeSlot = 'Noches (20:00 - 23:30)';
+    let selectedGearFlags = {
+      ownInstrument: true,
+      ownAmp: false,
+      ownLocal: false,
+      ownVehicle: true
+    };
 
     let activeUser = {
       uid: '',
@@ -1013,6 +1097,9 @@
       styles: 'Hard Rock · Punk Rock',
       influences: '',
       photoUrl: '',
+      availDays: ['Mié', 'Jue'],
+      availTimeSlot: 'Noches (20:00 - 23:30)',
+      gear: { ownInstrument: true, ownAmp: false, ownLocal: false, ownVehicle: true },
       bio: ''
     };
 
@@ -1044,6 +1131,122 @@
     let customEditBandStyleText = '';
     let customProfileStyleText = '';
     let gateFormMode = 'login';
+
+    function formatAvailabilityText(daysArr, timeSlot) {
+      const daysLabel = Array.isArray(daysArr) && daysArr.length ? daysArr.join(', ') : 'Días por definir';
+      const slotLabel = timeSlot || 'Horario flexible';
+      return `${daysLabel} · ${slotLabel}`;
+    }
+
+    function formatGearText(gearObj) {
+      const g = gearObj || {};
+      const items = [];
+      if (g.ownInstrument) items.push('Instrumento propio');
+      if (g.ownAmp) items.push('Ampli / PA propio');
+      if (g.ownLocal) items.push('Local de ensayo');
+      if (g.ownVehicle) items.push('Vehículo propio');
+      return items.length ? items.join(' · ') : 'Sin equipo marcado';
+    }
+
+    function renderAvailabilityAndGearControls() {
+      const grid = document.getElementById('profileAvailDaysGrid');
+      if (grid) {
+        grid.innerHTML = WEEK_DAYS.map((day) => {
+          const active = selectedAvailDays.includes(day);
+          return `
+            <button
+              type="button"
+              onclick="toggleAvailDay('${escapeHtml(day)}')"
+              class="py-1 px-2 rounded-lg border text-[11px] font-mono cursor-pointer transition ${
+                active
+                  ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-bold'
+                  : 'bg-[#111318] border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }"
+            >
+              ${escapeHtml(day)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const slotSelect = document.getElementById('profileAvailTimeSlot');
+      if (slotSelect) {
+        slotSelect.value = selectedAvailTimeSlot || 'Noches (20:00 - 23:30)';
+      }
+
+      const setChk = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(val);
+      };
+      setChk('gearOwnInstrument', selectedGearFlags.ownInstrument);
+      setChk('gearOwnAmp', selectedGearFlags.ownAmp);
+      setChk('gearOwnLocal', selectedGearFlags.ownLocal);
+      setChk('gearOwnVehicle', selectedGearFlags.ownVehicle);
+    }
+
+    window.toggleAvailDay = function toggleAvailDay(day) {
+      if (!requireAuthenticated('editar tu disponibilidad')) return;
+      if (selectedAvailDays.includes(day)) {
+        selectedAvailDays = selectedAvailDays.filter((d) => d !== day);
+      } else {
+        selectedAvailDays = WEEK_DAYS.filter((d) => d === day || selectedAvailDays.includes(d));
+      }
+      renderAvailabilityAndGearControls();
+    };
+
+    window.renderInfluenceAutocomplete = function renderInfluenceAutocomplete() {
+      const input = document.getElementById('editAccInfluences');
+      const box = document.getElementById('influenceAutocompleteList');
+      if (!input || !box) return;
+
+      const rawVal = input.value || '';
+      const parts = rawVal.split(',');
+      const lastToken = (parts[parts.length - 1] || '').trim().toLowerCase();
+      const existingTokens = parts.slice(0, -1).map((p) => p.trim().toLowerCase()).filter(Boolean);
+
+      const matches = INFLUENCE_SUGGESTIONS.filter((item) => {
+        const lower = item.toLowerCase();
+        if (existingTokens.includes(lower)) return false;
+        if (!lastToken) return true;
+        return lower.includes(lastToken);
+      }).slice(0, 6);
+
+      if (!matches.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = matches.map((suggestion) => `
+        <button
+          type="button"
+          onclick="applyInfluenceSuggestion('${escapeHtml(suggestion).replace(/'/g, "\\'")}')"
+          class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-zinc-200 flex items-center justify-between cursor-pointer"
+        >
+          <span>${escapeHtml(suggestion)}</span>
+          <span class="font-mono text-[10px] text-amber-400">+ Añadir</span>
+        </button>
+      `).join('');
+    };
+
+    window.applyInfluenceSuggestion = function applyInfluenceSuggestion(suggestion) {
+      const input = document.getElementById('editAccInfluences');
+      const box = document.getElementById('influenceAutocompleteList');
+      if (!input) return;
+
+      const parts = (input.value || '').split(',').map((p) => p.trim()).filter(Boolean);
+      const lastRaw = ((input.value || '').split(',').pop() || '').trim().toLowerCase();
+      if (lastRaw && !parts.some((p) => p.toLowerCase() === suggestion.toLowerCase())) {
+        const prefix = (input.value || '').split(',').slice(0, -1).map((p) => p.trim()).filter(Boolean);
+        input.value = [...prefix, suggestion].join(', ') + ', ';
+      } else if (!parts.some((p) => p.toLowerCase() === suggestion.toLowerCase())) {
+        input.value = [...parts, suggestion].join(', ') + ', ';
+      }
+
+      if (box) box.classList.add('hidden');
+      input.focus();
+    };
 
     function requireAuthenticated(actionLabel = 'realizar esta acción') {
       if (firebaseUser && !isGuestMode) return true;
@@ -1160,6 +1363,11 @@
         return;
       }
 
+      if (tabName !== 'community') {
+        onlyMyBandsInCommunity = false;
+        syncCommunityHeaderState();
+      }
+
       const views = {
         explore: document.getElementById('viewExplore'),
         community: document.getElementById('viewCommunity'),
@@ -1196,6 +1404,47 @@
       if (tabName === 'publish') {
         syncPublishBandSelector();
       }
+      if (tabName === 'community') {
+        renderBandsSection();
+      }
+    };
+
+    function syncCommunityHeaderState() {
+      const titleEl = document.getElementById('communityTitleLabel');
+      const subEl = document.getElementById('communitySubtitleLabel');
+      const btnEl = document.getElementById('btnFilterMyBandsOnly');
+      if (titleEl) {
+        titleEl.textContent = onlyMyBandsInCommunity ? 'Mis bandas participadas' : 'Bandas';
+      }
+      if (subEl) {
+        subEl.textContent = onlyMyBandsInCommunity
+          ? 'Bandas creadas por ti o en las que figuras como integrante.'
+          : 'Explora bandas registradas, filtra, invita músicos por ID y abre su ficha.';
+      }
+      if (btnEl) {
+        btnEl.textContent = onlyMyBandsInCommunity ? 'Ver todas las bandas' : 'Solo mis bandas';
+        btnEl.className = onlyMyBandsInCommunity
+          ? 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500 text-amber-300 text-[11px] font-bold cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-xl bg-[#14171f] hover:bg-[#191d28] border border-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer';
+      }
+    }
+
+    window.toggleOnlyMyBandsFilter = function toggleOnlyMyBandsFilter() {
+      if (!firebaseUser && !onlyMyBandsInCommunity) {
+        requireAuthenticated('filtrar tus bandas');
+        return;
+      }
+      onlyMyBandsInCommunity = !onlyMyBandsInCommunity;
+      syncCommunityHeaderState();
+      renderBandsSection();
+    };
+
+    window.openMyParticipatedBands = function openMyParticipatedBands() {
+      if (!requireAuthenticated('ver las bandas en las que participas')) return;
+      onlyMyBandsInCommunity = true;
+      window.switchTab('community');
+      syncCommunityHeaderState();
+      renderBandsSection();
     };
 
     function matchesAdCategory(ad, categoryFilter) {
@@ -1509,7 +1758,9 @@
     window.startEditBand = function startEditBand(bandId) {
       if (!requireAuthenticated('editar una banda')) return;
       const band = bands.find((b) => b.id === bandId);
-      if (!band) return;
+      if (!band) {
+        return showAppNotice('No se encontró la banda seleccionada.');
+      }
       editingBandId = bandId;
       window.switchTab('account');
 
@@ -1537,7 +1788,9 @@
       selectedEditBandStyles = bStyles;
       customEditBandStyleText = '';
       renderMultiSelectControls();
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      requestAnimationFrame(() => {
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
     };
 
     window.cancelEditBand = function cancelEditBand() {
@@ -1736,6 +1989,9 @@
         styles: '',
         influences: '',
         photoUrl: '',
+        availDays: [],
+        availTimeSlot: '',
+        gear: {},
         bio: ''
       };
 
@@ -1762,7 +2018,10 @@
               styles: parsedStyles.join(' · '),
               influences: data.influences || '',
               photoUrl: data.photoUrl || '',
-              bio: data.bio || ''
+              availDays: Array.isArray(data.availDays) ? data.availDays : [],
+              availTimeSlot: data.availTimeSlot || '',
+              gear: data.gear || {},
+              bio: data.bio || formatAvailabilityText(data.availDays, data.availTimeSlot)
             };
           }
         } catch (_) {}
@@ -1792,6 +2051,10 @@
       const p = currentPeerProfile;
       const stylesText = p.stylesList && p.stylesList.length ? p.stylesList.join(' · ') : (p.styles || 'No indicados');
       const peerBands = getBandsForUser(p.uid, p.name);
+      const availText = (p.availDays && p.availDays.length) || p.availTimeSlot
+        ? formatAvailabilityText(p.availDays, p.availTimeSlot)
+        : (p.bio || 'No indicada');
+      const gearText = formatGearText(p.gear);
 
       card.classList.remove('hidden');
       card.innerHTML = `
@@ -1814,7 +2077,8 @@
         <div class="grid grid-cols-1 gap-1.5 rounded-xl bg-[#0b0d12] border border-zinc-800 p-2.5 text-[11px]">
           <div><span class="text-zinc-500">Estilos: </span><span class="text-zinc-200">${escapeHtml(stylesText)}</span></div>
           <div><span class="text-zinc-500">Influencias: </span><span class="text-amber-300/90">${escapeHtml(p.influences || 'No indicadas')}</span></div>
-          <div><span class="text-zinc-500">Disponibilidad y equipo: </span><span class="text-zinc-200">${escapeHtml(p.bio || 'Sin información adicional')}</span></div>
+          <div><span class="text-zinc-500">Disponibilidad: </span><span class="text-zinc-200">${escapeHtml(availText)}</span></div>
+          <div><span class="text-zinc-500">Equipo: </span><span class="text-zinc-200">${escapeHtml(gearText)}</span></div>
         </div>
 
         <div class="space-y-1">
@@ -2065,9 +2329,10 @@
         nameEl.textContent = firebaseUser ? `${activeUser.name} · ${activeUser.alias}` : 'Modo invitado';
       }
       if (metaEl) {
-        const bioPart = firebaseUser && activeUser.bio ? ` · ${activeUser.bio}` : '';
+        const availSummary = formatAvailabilityText(activeUser.availDays, activeUser.availTimeSlot);
+        const gearSummary = formatGearText(activeUser.gear);
         metaEl.textContent = firebaseUser
-          ? `${activeUser.instrument} · ${activeUser.zone} · ${stylesSummary}${bioPart}`
+          ? `${activeUser.instrument} · ${activeUser.zone} · ${stylesSummary} · ${availSummary} · ${gearSummary}`
           : stylesSummary;
       }
       if (infEl) {
@@ -2117,9 +2382,17 @@
       setVal('editAccZone', firebaseUser ? activeUser.zone : '');
       setVal('editAccInfluences', firebaseUser ? activeUser.influences : '');
       setVal('editAccContactEmail', firebaseUser ? (activeUser.contactEmail || activeUser.email || '') : '');
-      setVal('editAccBio', firebaseUser ? activeUser.bio : '');
       setVal('editPhotoUrlInput', firebaseUser ? activeUser.photoUrl : '');
 
+      selectedAvailDays = Array.isArray(activeUser.availDays) ? [...activeUser.availDays] : [];
+      selectedAvailTimeSlot = activeUser.availTimeSlot || 'Noches (20:00 - 23:30)';
+      selectedGearFlags = {
+        ownInstrument: Boolean(activeUser.gear?.ownInstrument),
+        ownAmp: Boolean(activeUser.gear?.ownAmp),
+        ownLocal: Boolean(activeUser.gear?.ownLocal),
+        ownVehicle: Boolean(activeUser.gear?.ownVehicle)
+      };
+      renderAvailabilityAndGearControls();
       populateInstrumentSelect();
     }
 
@@ -2244,11 +2517,14 @@
       const detailCard = document.getElementById('bandDetailModalCard');
       if (!listEl) return;
 
+      const myBandIds = new Set(getUserBands().map((b) => b.id));
       const searchQ = (document.getElementById('bandSearchInput')?.value || '').trim().toLowerCase();
       const styleFilter = (document.getElementById('bandStyleFilter')?.value || '').trim().toLowerCase();
       const onlyActiveAds = Boolean(document.getElementById('bandOnlyActiveAdsFilter')?.checked);
 
       const filteredBands = bands.filter((b) => {
+        if (onlyMyBandsInCommunity && !myBandIds.has(b.id)) return false;
+
         const bStyles = Array.isArray(b.styles) ? b.styles : (b.style ? [b.style] : []);
         const hasAd = ads.some((a) =>
           (a.author || '').toLowerCase().includes((b.name || '').toLowerCase()) ||
@@ -2263,7 +2539,10 @@
         return true;
       });
 
-      if (countEl) countEl.textContent = `${filteredBands.length} ${filteredBands.length === 1 ? 'banda' : 'bandas'}`;
+      if (countEl) {
+        const suffix = onlyMyBandsInCommunity ? ' en las que participas' : '';
+        countEl.textContent = `${filteredBands.length} ${filteredBands.length === 1 ? 'banda' : 'bandas'}${suffix}`;
+      }
 
       if (detailCard) {
         const selectedBand = bands.find((b) => b.id === selectedBandDetailId);
@@ -2379,7 +2658,7 @@
             </div>
           </div>
         `;
-      }).join('') : `<div class="p-5 text-xs text-zinc-400 text-center">No hay bandas con esos criterios.</div>`;
+      }).join('') : `<div class="p-5 text-xs text-zinc-400 text-center">${onlyMyBandsInCommunity ? 'No figuras como integrante ni creador de ninguna banda.' : 'No hay bandas con esos criterios.'}</div>`;
     }
 
     function stopFirestoreListeners() {
@@ -2519,6 +2798,14 @@
           ? saved.stylesList
           : String(saved.styles || 'Hard Rock, Punk Rock').split(/[·,/]/).map((s) => s.trim()).filter(Boolean);
         const memberCode = saved.memberCode || generatedCode;
+        const savedDays = Array.isArray(saved.availDays) ? saved.availDays : ['Mié', 'Jue'];
+        const savedSlot = saved.availTimeSlot || 'Noches (20:00 - 23:30)';
+        const savedGear = saved.gear || {
+          ownInstrument: Boolean(saved.bio && /instr/i.test(saved.bio)),
+          ownAmp: Boolean(saved.bio && /ampli/i.test(saved.bio)),
+          ownLocal: Boolean(saved.bio && /local/i.test(saved.bio)),
+          ownVehicle: Boolean(saved.bio && /veh[íi]culo|coche|moto/i.test(saved.bio))
+        };
 
         activeUser = {
           uid: user.uid,
@@ -2533,7 +2820,10 @@
           styles: savedStyles.join(' · '),
           influences: saved.influences || '',
           photoUrl: saved.photoUrl || user.photoURL || '',
-          bio: saved.bio || ''
+          availDays: savedDays,
+          availTimeSlot: savedSlot,
+          gear: savedGear,
+          bio: formatAvailabilityText(savedDays, savedSlot)
         };
 
         if (!saved.memberCode) {
@@ -2553,7 +2843,10 @@
           styles: 'Hard Rock · Punk Rock',
           influences: '',
           photoUrl: user.photoURL || '',
-          bio: ''
+          availDays: ['Mié', 'Jue'],
+          availTimeSlot: 'Noches (20:00 - 23:30)',
+          gear: { ownInstrument: true, ownAmp: false, ownLocal: false, ownVehicle: true },
+          bio: formatAvailabilityText(['Mié', 'Jue'], 'Noches (20:00 - 23:30)')
         };
         await setDoc(userRef, {
           uid: user.uid,
@@ -2568,6 +2861,9 @@
           styles: activeUser.styles,
           influences: activeUser.influences,
           photoUrl: activeUser.photoUrl,
+          availDays: activeUser.availDays,
+          availTimeSlot: activeUser.availTimeSlot,
+          gear: activeUser.gear,
           bio: activeUser.bio,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -2592,9 +2888,26 @@
       document.getElementById('bandStyleFilter')?.addEventListener('change', renderBandsSection);
       document.getElementById('bandOnlyActiveAdsFilter')?.addEventListener('change', renderBandsSection);
 
+      document.getElementById('profileAvailTimeSlot')?.addEventListener('change', (e) => {
+        selectedAvailTimeSlot = e.target.value;
+      });
+      ['gearOwnInstrument', 'gearOwnAmp', 'gearOwnLocal', 'gearOwnVehicle'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          selectedGearFlags = {
+            ownInstrument: Boolean(document.getElementById('gearOwnInstrument')?.checked),
+            ownAmp: Boolean(document.getElementById('gearOwnAmp')?.checked),
+            ownLocal: Boolean(document.getElementById('gearOwnLocal')?.checked),
+            ownVehicle: Boolean(document.getElementById('gearOwnVehicle')?.checked)
+          };
+        });
+      });
+
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.multi-select-menu') && !e.target.closest('[onclick*="toggleMultiSelectDropdown"]')) {
           document.querySelectorAll('.multi-select-menu').forEach((m) => m.classList.add('hidden'));
+        }
+        if (!e.target.closest('#editAccInfluences') && !e.target.closest('#influenceAutocompleteList')) {
+          document.getElementById('influenceAutocompleteList')?.classList.add('hidden');
         }
       });
 
@@ -2736,6 +3049,13 @@
         if (!requireAuthenticated('guardar tu perfil')) return;
         const rStyles = resolveSelectedValues(selectedProfileStyles, customProfileStyleText);
         const memberCode = activeUser.memberCode || buildUniqueMemberCode(firebaseUser.uid);
+        const slotVal = document.getElementById('profileAvailTimeSlot')?.value || selectedAvailTimeSlot;
+        const gearVal = {
+          ownInstrument: Boolean(document.getElementById('gearOwnInstrument')?.checked),
+          ownAmp: Boolean(document.getElementById('gearOwnAmp')?.checked),
+          ownLocal: Boolean(document.getElementById('gearOwnLocal')?.checked),
+          ownVehicle: Boolean(document.getElementById('gearOwnVehicle')?.checked)
+        };
 
         activeUser.memberCode = memberCode;
         activeUser.name = (document.getElementById('editAccName')?.value || '').trim() || activeUser.name;
@@ -2746,7 +3066,10 @@
         activeUser.styles = activeUser.stylesList.join(' · ');
         activeUser.influences = (document.getElementById('editAccInfluences')?.value || '').trim();
         activeUser.contactEmail = (document.getElementById('editAccContactEmail')?.value || '').trim() || activeUser.email;
-        activeUser.bio = (document.getElementById('editAccBio')?.value || '').trim();
+        activeUser.availDays = [...selectedAvailDays];
+        activeUser.availTimeSlot = slotVal;
+        activeUser.gear = gearVal;
+        activeUser.bio = formatAvailabilityText(selectedAvailDays, slotVal);
 
         await setDoc(doc(db, 'users', firebaseUser.uid), {
           uid: firebaseUser.uid,
@@ -2761,6 +3084,9 @@
           styles: activeUser.styles,
           influences: activeUser.influences,
           photoUrl: activeUser.photoUrl,
+          availDays: activeUser.availDays,
+          availTimeSlot: activeUser.availTimeSlot,
+          gear: activeUser.gear,
           bio: activeUser.bio,
           updatedAt: serverTimestamp()
         }, { merge: true });
@@ -2771,6 +3097,7 @@
           lastSeen: rtdbServerTimestamp()
         }).catch(() => {});
 
+        document.getElementById('influenceAutocompleteList')?.classList.add('hidden');
         updateAccountHeaderCard();
         showAppNotice('Perfil actualizado y guardado en Firebase.');
       });
@@ -2909,9 +3236,11 @@
       });
 
       renderMultiSelectControls();
+      renderAvailabilityAndGearControls();
       populateInstrumentSelect();
       syncPublishBandSelector();
       updateGuestUiState();
+      syncCommunityHeaderState();
     });
   </script>
 </body>
