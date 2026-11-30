@@ -26,14 +26,6 @@
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
     }
-    .multi-select-menu {
-      max-height: 14rem;
-      overflow-y: auto;
-    }
-    .city-suggestions-menu {
-      max-height: 12rem;
-      overflow-y: auto;
-    }
     #appShell {
       width: 100% !important;
       max-width: 448px !important;
@@ -43,6 +35,18 @@
     #appShell > header {
       flex: 0 0 auto !important;
       height: auto !important;
+      min-height: 0 !important;
+    }
+    #appShell > main {
+      flex: 1 0 auto !important;
+    }
+    .multi-select-menu {
+      max-height: 14rem;
+      overflow-y: auto;
+    }
+    .city-suggestions-menu {
+      max-height: 12rem;
+      overflow-y: auto;
     }
   </style>
 </head>
@@ -130,9 +134,9 @@
   </div>
 
   <!-- Aplicación principal -->
-  <div id="appShell" class="hidden w-full max-w-md mx-auto min-h-screen overflow-x-hidden flex flex-col border-x border-zinc-800/80 bg-[#0c0e13]/95 shadow-2xl">
+  <div id="appShell" style="width: 100%; max-width: 448px; margin: 0 auto;" class="hidden min-h-screen overflow-x-hidden flex flex-col border-x border-zinc-800/80 bg-[#0c0e13]/95 shadow-2xl">
     <!-- Cabecera fija superior -->
-    <header class="sticky top-0 z-30 w-full min-w-0 bg-[#0c0e13]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 pt-3 pb-2.5 space-y-2.5">
+    <header class="sticky top-0 z-30 shrink-0 w-full min-w-0 bg-[#0c0e13]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 pt-3 pb-2.5 space-y-2.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <button
           type="button"
@@ -325,7 +329,7 @@
     </div>
 
     <!-- Contenido principal -->
-    <main class="flex-1 w-full min-w-0 overflow-x-hidden px-4 py-4 space-y-4">
+    <main class="w-full min-w-0 overflow-x-hidden px-4 py-4 space-y-4">
       <!-- Explorar -->
       <section id="viewExplore" class="w-full min-w-0 space-y-3">
         <div class="flex items-center justify-between gap-2 min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 p-2.5">
@@ -2067,7 +2071,7 @@
         return `
           <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-zinc-800/80 cursor-pointer text-xs text-zinc-200">
             <span class="flex items-center gap-2 truncate">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMultiOption('${groupKey}', '${escapeHtml(opt).replace(/'/g, "\\'")}')" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMultiOption('${groupKey}', '${escapeHtml(opt).replace(/'/g, "\'")}')" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
               <span class="truncate">${escapeHtml(opt)}</span>
             </span>
             ${checked ? '<span class="font-mono text-[10px] text-amber-400 shrink-0">✓</span>' : ''}
@@ -2098,7 +2102,7 @@
       el.innerHTML = (values || []).map((val) => `
         <span class="inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px]">
           <span class="truncate">${escapeHtml(val)}</span>
-          <button type="button" onclick="removeSelectedTag('${groupKey}', '${escapeHtml(val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
+          <button type="button" onclick="removeSelectedTag('${groupKey}', '${escapeHtml(val).replace(/'/g, "\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
         </span>
       `).join('');
     }
@@ -2153,7 +2157,7 @@
           ? combined.map((item) => `
               <span class="inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">
                 <span class="truncate">${escapeHtml(item.val)}</span>
-                <button type="button" onclick="removeSelectedTag('${item.group}', '${escapeHtml(item.val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
+                <button type="button" onclick="removeSelectedTag('${item.group}', '${escapeHtml(item.val).replace(/'/g, "\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
               </span>
             `).join('')
           : `<span class="text-[10px] text-zinc-500">${t('allOption')}</span>`;
@@ -2287,9 +2291,11 @@
         } else {
           const choicesText = otherMembers
             .map((m, idx) => `${idx + 1}: ${m.name} (${m.instrument || 'Músico'})`)
-            .join('\n');
+            .join('
+');
           const picked = window.prompt(
-            `Eres el administrador actual. Indica el número del integrante que asumirá la administración al salir:\n${choicesText}`,
+            `Eres el administrador actual. Indica el número del integrante que asumirá la administración al salir:
+${choicesText}`,
             '1'
           );
           const pickIdx = Number(picked) - 1;
@@ -2912,14 +2918,19 @@
         }
       }
 
-      const msgsQuery = query(
-        collection(db, 'conversations', convId, 'messages'),
-        orderBy('createdAt', 'asc')
-      );
+      const msgsColRef = collection(db, 'conversations', convId, 'messages');
 
-      unsubThreadMessages = onSnapshot(msgsQuery, (snap) => {
-        activeThreadMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      unsubThreadMessages = onSnapshot(msgsColRef, (snap) => {
+        activeThreadMessages = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt ? new Date(a.createdAt).getTime() : Date.now());
+            const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt ? new Date(b.createdAt).getTime() : Date.now());
+            return ta - tb;
+          });
         renderActiveThreadMessages();
+      }, (err) => {
+        showAppNotice(formatFirebaseError(err));
       });
     };
 
