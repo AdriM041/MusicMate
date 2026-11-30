@@ -2291,11 +2291,9 @@
         } else {
           const choicesText = otherMembers
             .map((m, idx) => `${idx + 1}: ${m.name} (${m.instrument || 'Músico'})`)
-            .join('
-');
+            .join('\n');
           const picked = window.prompt(
-            `Eres el administrador actual. Indica el número del integrante que asumirá la administración al salir:
-${choicesText}`,
+            `Eres el administrador actual. Indica el número del integrante que asumirá la administración al salir:\n${choicesText}`,
             '1'
           );
           const pickIdx = Number(picked) - 1;
