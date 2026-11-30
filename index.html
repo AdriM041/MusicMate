@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="overflow-x-hidden max-w-full">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: 'IBM Plex Sans', system-ui, sans-serif;
       background-color: #090a0d;
@@ -30,32 +34,12 @@
       max-height: 12rem;
       overflow-y: auto;
     }
-#appShell {
-      max-width: 28rem; /* equivalente a max-w-md (~448px) */
-      width: 100%;
-      margin-left: auto;
-      margin-right: auto;
-      overflow-x: hidden;
-    }
-
-    #viewAccount,
-    #viewAccount * {
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-
-    #viewAccount input,
-    #viewAccount select,
-    #viewAccount textarea {
-      min-width: 0;
-      width: 100%;
-    }  
-</style>
+  </style>
 </head>
-<body class="min-h-screen text-zinc-100 select-text">
+<body class="min-h-screen w-full text-zinc-100 select-text">
   <!-- Landing / Pantalla de acceso obligatorio o modo invitado -->
-  <div id="authGateScreen" class="min-h-screen flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-sm rounded-3xl bg-[#0c0e13]/95 border border-zinc-800/90 p-6 shadow-2xl space-y-5">
+  <div id="authGateScreen" class="min-h-screen w-full overflow-x-hidden flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-sm min-w-0 rounded-3xl bg-[#0c0e13]/95 border border-zinc-800/90 p-6 shadow-2xl space-y-5">
       <div class="flex flex-col items-center text-center space-y-3">
         <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#14171f] border border-zinc-800 shadow-lg">
           <svg class="w-11 h-11" viewBox="6 6 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo MusicMate">
@@ -75,17 +59,17 @@
         </div>
       </div>
 
-      <div id="gateErrorBox" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/40 px-3 py-2 text-xs text-rose-200"></div>
+      <div id="gateErrorBox" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/40 px-3 py-2 text-xs text-rose-200 break-words"></div>
 
       <div id="guestNoticeBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2.5 text-xs text-amber-200 space-y-2">
-        <p class="leading-relaxed">
+        <p id="guestNoticeText" class="leading-relaxed">
           <strong>Modo invitado:</strong> solo podrás ver anuncios y fichas en lectura. No podrás publicar anuncios, contestar chats, crear/editar bandas ni guardar cambios.
         </p>
         <div class="flex items-center justify-end gap-2">
-          <button type="button" onclick="cancelGuestMode()" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] cursor-pointer">
+          <button id="btnCancelGuest" type="button" onclick="cancelGuestMode()" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] cursor-pointer">
             Cancelar
           </button>
-          <button type="button" onclick="confirmGuestMode()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] cursor-pointer">
+          <button id="btnConfirmGuest" type="button" onclick="confirmGuestMode()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] cursor-pointer">
             Entrar como invitado
           </button>
         </div>
@@ -97,7 +81,7 @@
           type="button"
           class="w-full py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#090a0d" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
           </svg>
           <span id="gateGoogleLabel">Continuar con Google</span>
@@ -109,15 +93,15 @@
           <span class="h-px flex-1 bg-zinc-800"></span>
         </div>
 
-        <form id="gateEmailForm" class="space-y-2 rounded-2xl bg-[#111318] border border-zinc-800/90 p-3.5">
-          <input id="gateNameInput" type="text" placeholder="Tu nombre (para registrarte)" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
-          <input id="gateEmailInput" type="email" required placeholder="tu@correo.com" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
-          <input id="gatePasswordInput" type="password" required minlength="6" placeholder="Contraseña (mín. 6 caracteres)" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        <form id="gateEmailForm" class="space-y-2 rounded-2xl bg-[#111318] border border-zinc-800/90 p-3.5 min-w-0">
+          <input id="gateNameInput" type="text" placeholder="Tu nombre (para registrarte)" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <input id="gateEmailInput" type="email" required placeholder="tu@correo.com" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <input id="gatePasswordInput" type="password" required minlength="6" placeholder="Contraseña (mín. 6 caracteres)" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="gateLoginBtn" type="submit" data-mode="login" class="gate-auth-btn py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold cursor-pointer">
+            <button id="gateLoginBtn" type="submit" data-mode="login" class="gate-auth-btn min-w-0 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold cursor-pointer">
               Entrar
             </button>
-            <button id="gateRegisterBtn" type="submit" data-mode="register" class="gate-auth-btn py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold cursor-pointer">
+            <button id="gateRegisterBtn" type="submit" data-mode="register" class="gate-auth-btn min-w-0 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold cursor-pointer">
               Registrarse
             </button>
           </div>
@@ -136,14 +120,14 @@
   </div>
 
   <!-- Aplicación principal -->
-  <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col border-x border-zinc-800/80 bg-[#0c0e13]/95 shadow-2xl">
+  <div id="appShell" class="hidden w-full max-w-md mx-auto min-h-screen overflow-x-hidden flex flex-col border-x border-zinc-800/80 bg-[#0c0e13]/95 shadow-2xl">
     <!-- Cabecera fija superior -->
-    <header class="sticky top-0 z-30 bg-[#0c0e13]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 pt-3 pb-2.5 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-30 w-full min-w-0 bg-[#0c0e13]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 min-w-0">
         <button
           type="button"
           onclick="switchTab('explore')"
-          class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+          class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
         >
           <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#14171f] border border-zinc-800 shrink-0">
             <svg class="w-6 h-6" viewBox="6 6 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isotipo MusicMate">
@@ -155,10 +139,10 @@
               <ellipse cx="69.5" cy="65.5" rx="5.5" ry="3.8" transform="rotate(-18 69.5 65.5)" fill="#f59e0b" />
             </svg>
           </span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
               <span class="font-display font-bold text-base text-zinc-100 truncate">MusicMate</span>
-              <span id="liveSyncBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE · 0</span>
+              <span id="liveSyncBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">LIVE · 0</span>
             </div>
             <p id="headerSubtitle" class="text-[11px] text-zinc-400 truncate">Músicos y bandas</p>
           </div>
@@ -172,38 +156,38 @@
             class="relative inline-flex items-center gap-1.5 rounded-xl bg-[#14171f] hover:bg-[#191d28] border border-zinc-800 focus:border-amber-500 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 transition cursor-pointer"
           >
             <span id="headerAccountAvatarWrap" class="w-5 h-5 rounded-md bg-zinc-800 border border-zinc-700 overflow-hidden inline-flex items-center justify-center font-mono text-[9px] text-amber-400 shrink-0">MM</span>
-            <span id="headerAccountShortcutLabel" class="max-w-[74px] truncate">Cuenta</span>
+            <span id="headerAccountShortcutLabel" class="max-w-[72px] truncate">Cuenta</span>
             <span id="accountInvitesDot" class="hidden w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
           </button>
         </div>
       </div>
 
       <!-- Cinta principal de 4 pestañas -->
-      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#13161f] border border-zinc-800/90 text-[11px] font-semibold">
-        <button id="tabBtnExplore" type="button" onclick="switchTab('explore')" class="py-1.5 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer">
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#13161f] border border-zinc-800/90 text-[11px] font-semibold min-w-0">
+        <button id="tabBtnExplore" type="button" onclick="switchTab('explore')" class="min-w-0 truncate py-1.5 px-1 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer">
           Explorar
         </button>
-        <button id="tabBtnCommunity" type="button" onclick="switchTab('community')" class="py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
+        <button id="tabBtnCommunity" type="button" onclick="switchTab('community')" class="min-w-0 truncate py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
           Bandas
         </button>
-        <button id="tabBtnMessages" type="button" onclick="switchTab('messages')" class="relative py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer inline-flex items-center justify-center gap-1">
+        <button id="tabBtnMessages" type="button" onclick="switchTab('messages')" class="relative min-w-0 py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer inline-flex items-center justify-center gap-1">
           <span id="messagesRedDot" class="hidden w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-          <span id="tabLabelMessages">Mensajes</span>
-          <span id="unreadMessagesBadge" class="hidden font-mono text-[9px] leading-none px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold">0</span>
+          <span id="tabLabelMessages" class="truncate">Mensajes</span>
+          <span id="unreadMessagesBadge" class="hidden font-mono text-[9px] leading-none px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold shrink-0">0</span>
         </button>
-        <button id="tabBtnAccount" type="button" onclick="switchTab('account')" class="relative py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer inline-flex items-center justify-center gap-1">
-          <span id="tabLabelAccount">Cuenta</span>
+        <button id="tabBtnAccount" type="button" onclick="switchTab('account')" class="relative min-w-0 py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer inline-flex items-center justify-center gap-1">
+          <span id="tabLabelAccount" class="truncate">Cuenta</span>
           <span id="tabAccountInviteDot" class="hidden w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
         </button>
       </div>
 
       <!-- Barra de búsqueda y botón de filtros (solo en Explorar) -->
-      <div id="headerSearchRow" class="flex items-center gap-2">
+      <div id="headerSearchRow" class="flex items-center gap-2 min-w-0">
         <input
           id="quickSearchInput"
           type="search"
           placeholder="Buscar instrumento, banda, estilo o ciudad..."
-          class="w-full rounded-xl bg-[#13161f] border border-zinc-800 focus:border-amber-500/80 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2 focus:outline-none"
+          class="w-full min-w-0 flex-1 rounded-xl bg-[#13161f] border border-zinc-800 focus:border-amber-500/80 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2 focus:outline-none"
         />
         <button
           id="btnToggleFilters"
@@ -211,25 +195,25 @@
           class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#13161f] hover:bg-[#191d28] border border-zinc-800 text-xs font-mono text-zinc-200 cursor-pointer"
           aria-expanded="false"
         >
-          <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
           <span id="activeFiltersBadge">Filtros</span>
         </button>
       </div>
 
-      <!-- Desplegable de filtros: Estilos, Instrumentos, Estado, Solo con banda, Días, Nivel y Ciudad -->
-      <div id="quickFiltersPanel" class="hidden rounded-xl bg-[#111318] border border-zinc-800/90 p-2.5 space-y-2.5 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <div class="relative">
-            <label id="lblFilterStyles" class="block text-[10px] font-mono text-zinc-400 mb-1">Estilos</label>
+      <!-- Desplegable de filtros -->
+      <div id="quickFiltersPanel" class="hidden w-full min-w-0 rounded-xl bg-[#111318] border border-zinc-800/90 p-2.5 space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <div class="relative min-w-0">
+            <label id="lblFilterStyles" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Estilos</label>
             <button
               type="button"
               onclick="toggleMultiSelectDropdown('filterStylesDropdown')"
-              class="w-full flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+              class="w-full min-w-0 flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <span id="filterStylesTriggerText" class="truncate">Todos los estilos</span>
-              <span class="font-mono text-[10px] text-zinc-400">▾</span>
+              <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
             </button>
             <div
               id="filterStylesDropdown"
@@ -237,15 +221,15 @@
             ></div>
           </div>
 
-          <div class="relative">
-            <label id="lblFilterInstruments" class="block text-[10px] font-mono text-zinc-400 mb-1">Instrumentos</label>
+          <div class="relative min-w-0">
+            <label id="lblFilterInstruments" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Instrumentos</label>
             <button
               type="button"
               onclick="toggleMultiSelectDropdown('filterInstrumentsDropdown')"
-              class="w-full flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+              class="w-full min-w-0 flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <span id="filterInstrumentsTriggerText" class="truncate">Todos los instr.</span>
-              <span class="font-mono text-[10px] text-zinc-400">▾</span>
+              <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
             </button>
             <div
               id="filterInstrumentsDropdown"
@@ -254,16 +238,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div class="relative">
-            <label class="block text-[10px] font-mono text-zinc-400 mb-1">Días de ensayo</label>
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <div class="relative min-w-0">
+            <label id="lblFilterDays" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Días de ensayo</label>
             <button
               type="button"
               onclick="toggleMultiSelectDropdown('filterDaysDropdown')"
-              class="w-full flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+              class="w-full min-w-0 flex items-center justify-between gap-1 rounded-lg bg-[#0b0d12] hover:bg-[#161922] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-200 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <span id="filterDaysTriggerText" class="truncate">Cualquier día</span>
-              <span class="font-mono text-[10px] text-zinc-400">▾</span>
+              <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
             </button>
             <div
               id="filterDaysDropdown"
@@ -271,10 +255,10 @@
             ></div>
           </div>
 
-          <div>
-            <label class="block text-[10px] font-mono text-zinc-400 mb-1">Nivel</label>
-            <select id="filterLevelSelect" onchange="renderFeed()" class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
-              <option value="">Todos los niveles</option>
+          <div class="min-w-0">
+            <label id="lblFilterLevel" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Nivel</label>
+            <select id="filterLevelSelect" onchange="renderFeed()" class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
+              <option id="optFilterLevelAll" value="">Todos los niveles</option>
               <option value="Principiante / Local">Principiante / Local</option>
               <option value="Intermedio">Intermedio</option>
               <option value="Avanzado / Directo">Avanzado / Directo</option>
@@ -283,18 +267,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label id="lblFilterAdStatus" class="block text-[10px] font-mono text-zinc-400 mb-1">Estado anuncio</label>
-            <select id="filterAdStatusSelect" onchange="renderFeed()" class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
-              <option value="">Todos</option>
-              <option value="open">Abierto</option>
-              <option value="filled">Cubierto</option>
-              <option value="paused">Pausado</option>
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <div class="min-w-0">
+            <label id="lblFilterAdStatus" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Estado anuncio</label>
+            <select id="filterAdStatusSelect" onchange="renderFeed()" class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
+              <option id="optFilterStatusAll" value="">Todos</option>
+              <option id="optFilterStatusOpen" value="open">Abierto</option>
+              <option id="optFilterStatusFilled" value="filled">Cubierto</option>
+              <option id="optFilterStatusPaused" value="paused">Pausado</option>
             </select>
           </div>
-          <div class="relative">
-            <label class="block text-[10px] font-mono text-zinc-400 mb-1">Ciudad / Zona</label>
+          <div class="relative min-w-0">
+            <label id="lblFilterCity" class="block text-[10px] font-mono text-zinc-400 mb-1 truncate">Ciudad / Zona</label>
             <input
               id="filterCityInput"
               type="text"
@@ -302,15 +286,15 @@
               data-city-autocomplete="filterCitySuggestions"
               oninput="renderFeed()"
               placeholder="Ej. Sabadell, Madrid..."
-              class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+              class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
             />
             <div id="filterCitySuggestions" class="hidden city-suggestions-menu absolute left-0 right-0 mt-1 z-50 rounded-xl bg-[#141720] border border-zinc-700 shadow-2xl divide-y divide-zinc-800"></div>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2">
-          <label class="flex items-center gap-2 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 cursor-pointer">
-            <input id="filterBandLinkedOnly" type="checkbox" onchange="renderFeed()" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <label class="flex items-center gap-2 min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 cursor-pointer">
+            <input id="filterBandLinkedOnly" type="checkbox" onchange="renderFeed()" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
             <span id="lblFilterBandOnly" class="truncate text-[11px]">Solo con banda</span>
           </label>
           <button id="btnClearFilters" type="button" onclick="clearAllFeedFilters()" class="font-mono text-[10px] text-amber-400 hover:underline shrink-0 cursor-pointer">
@@ -318,24 +302,24 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between pt-1 border-t border-zinc-800/80 text-[11px]">
-          <div id="activeFilterChipsBar" class="flex flex-wrap gap-1"></div>
+        <div class="flex items-center justify-between pt-1 border-t border-zinc-800/80 text-[11px] min-w-0">
+          <div id="activeFilterChipsBar" class="flex flex-wrap gap-1 min-w-0"></div>
         </div>
       </div>
     </header>
 
     <!-- Barra de avisos -->
-    <div id="appNoticeBar" class="hidden mx-4 mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between gap-2">
-      <span id="appNoticeText"></span>
-      <button type="button" onclick="hideAppNotice()" class="font-mono text-amber-300 hover:text-white px-1 cursor-pointer">x</button>
+    <div id="appNoticeBar" class="hidden mx-4 mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between gap-2 min-w-0">
+      <span id="appNoticeText" class="min-w-0 break-words"></span>
+      <button type="button" onclick="hideAppNotice()" class="font-mono text-amber-300 hover:text-white px-1 cursor-pointer shrink-0">x</button>
     </div>
 
     <!-- Contenido principal -->
-    <main class="flex-1 px-4 py-4 space-y-4">
+    <main class="flex-1 w-full min-w-0 overflow-x-hidden px-4 py-4 space-y-4">
       <!-- Explorar -->
-      <section id="viewExplore" class="space-y-3">
-        <div class="flex items-center justify-between gap-2 rounded-2xl bg-[#111318] border border-zinc-800/90 p-2.5">
-          <div class="min-w-0 pl-1">
+      <section id="viewExplore" class="w-full min-w-0 space-y-3">
+        <div class="flex items-center justify-between gap-2 min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 p-2.5">
+          <div class="min-w-0 flex-1 pl-1">
             <p id="exploreCtaTitle" class="text-xs font-semibold text-zinc-100 truncate">¿Buscas banda o músico?</p>
             <p id="exploreCtaSub" class="text-[11px] text-zinc-400 truncate">Publica tu anuncio en segundos</p>
           </div>
@@ -349,31 +333,34 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#111318] border border-zinc-800/90 text-xs font-semibold">
-          <button id="adCategoryAll" type="button" onclick="setAdCategory('')" class="py-1.5 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer">
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#111318] border border-zinc-800/90 text-xs font-semibold min-w-0">
+          <button id="adCategoryAll" type="button" onclick="setAdCategory('')" class="min-w-0 truncate py-1.5 px-1 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer">
             Todos
           </button>
-          <button id="adCategoryBand" type="button" onclick="setAdCategory('Buscar banda')" class="py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
+          <button id="adCategoryBand" type="button" onclick="setAdCategory('Buscar banda')" class="min-w-0 truncate py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
             Buscar banda
           </button>
-          <button id="adCategoryMusician" type="button" onclick="setAdCategory('Buscar músico')" class="py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
+          <button id="adCategoryMusician" type="button" onclick="setAdCategory('Buscar músico')" class="min-w-0 truncate py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer">
             Buscar músico
           </button>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400 px-0.5">
-          <span id="resultsCountLabel">Cargando anuncios...</span>
+        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-zinc-400 px-0.5 min-w-0">
+          <span id="resultsCountLabel" class="truncate">Cargando anuncios...</span>
+          <button id="btnSeedDemoData" type="button" class="hidden text-amber-400 hover:text-amber-300 underline cursor-pointer shrink-0">
+            Cargar base inicial
+          </button>
         </div>
 
-        <div id="integratedFeedList" class="rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
+        <div id="integratedFeedList" class="w-full min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
       </section>
 
       <!-- Bandas (Directorio) -->
-      <section id="viewCommunity" class="hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h1 id="bandsTitle" class="font-display text-base font-bold text-zinc-100">Bandas</h1>
-            <p id="bandsSubtitle" class="text-xs text-zinc-400">Explora bandas registradas, filtra y abre su ficha completa.</p>
+      <section id="viewCommunity" class="hidden w-full min-w-0 space-y-3">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0 flex-1">
+            <h1 id="bandsTitle" class="font-display text-base font-bold text-zinc-100 truncate">Bandas</h1>
+            <p id="bandsSubtitle" class="text-xs text-zinc-400 truncate">Explora bandas registradas, filtra y abre su ficha completa.</p>
           </div>
           <button
             id="btnToggleCreateBand"
@@ -384,16 +371,16 @@
           </button>
         </div>
 
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-3 space-y-2 text-xs">
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-3 space-y-2 text-xs min-w-0">
           <input
             id="bandSearchInput"
             type="search"
             placeholder="Buscar banda por nombre, influencia, estilo o ciudad..."
-            class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 focus:border-amber-500 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none"
+            class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 focus:border-amber-500 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none"
           />
-          <div class="grid grid-cols-2 gap-2">
-            <select id="bandStyleFilter" class="rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
-              <option value="">Todos los estilos</option>
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <select id="bandStyleFilter" class="min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-amber-500">
+              <option id="optBandStyleAll" value="">Todos los estilos</option>
               <option value="Punk Rock">Punk Rock</option>
               <option value="Hard Rock">Hard Rock</option>
               <option value="Stoner">Stoner</option>
@@ -402,41 +389,41 @@
               <option value="Metal / Hardcore">Metal / Hardcore</option>
               <option value="Garage">Garage</option>
             </select>
-            <label class="flex items-center gap-2 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 cursor-pointer">
-              <input id="bandOnlyActiveAdsFilter" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+            <label class="flex items-center gap-2 min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-200 cursor-pointer">
+              <input id="bandOnlyActiveAdsFilter" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
               <span id="lblBandActiveAds" class="truncate">Con vacantes abiertas</span>
             </label>
           </div>
         </div>
 
         <!-- Crear banda -->
-        <form id="createBandForm" class="hidden rounded-2xl bg-[#111318] border border-amber-500/40 p-4 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <h2 id="createBandHeading" class="font-display text-sm font-bold text-amber-400">Crear nueva banda</h2>
-            <button type="button" id="btnCancelCreateBand" class="font-mono text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer">Cerrar</button>
+        <form id="createBandForm" class="hidden rounded-2xl bg-[#111318] border border-amber-500/40 p-4 space-y-2.5 text-xs min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="createBandHeading" class="font-display text-sm font-bold text-amber-400 truncate">Crear nueva banda</h2>
+            <button type="button" id="btnCancelCreateBand" class="font-mono text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer shrink-0">Cerrar</button>
           </div>
 
-          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-2.5 space-y-2">
-            <label class="block text-zinc-400 text-[11px]">Foto / portada de la banda (opcional)</label>
-            <div class="flex items-center gap-2.5">
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-2.5 space-y-2 min-w-0">
+            <label id="lblNewBandPhoto" class="block text-zinc-400 text-[11px]">Foto / portada de la banda (opcional)</label>
+            <div class="flex items-center gap-2.5 min-w-0">
               <div id="newBandPhotoPreview" class="w-12 h-12 rounded-xl bg-[#161922] border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0 font-mono text-xs font-bold text-amber-400">
                 BND
               </div>
               <div class="flex-1 space-y-1.5 min-w-0">
-                <input id="newBandPhotoFile" type="file" accept="image/*" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-zinc-200 cursor-pointer" />
-                <input id="newBandPhotoUrl" type="text" placeholder="O pega URL de imagen (https://...)" class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1 text-[11px] text-zinc-100" />
+                <input id="newBandPhotoFile" type="file" accept="image/*" class="w-full min-w-0 text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-zinc-200 cursor-pointer" />
+                <input id="newBandPhotoUrl" type="text" placeholder="O pega URL de imagen (https://...)" class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1 text-[11px] text-zinc-100" />
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Nombre de la banda *</label>
-              <input id="newBandName" type="text" required placeholder="Ej. THE RIFFS" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblNewBandName" class="block text-zinc-400 mb-1 truncate">Nombre de la banda *</label>
+              <input id="newBandName" type="text" required placeholder="Ej. THE RIFFS" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Estado *</label>
-              <select id="newBandStatus" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100">
+            <div class="min-w-0">
+              <label id="lblNewBandStatus" class="block text-zinc-400 mb-1 truncate">Estado *</label>
+              <select id="newBandStatus" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100">
                 <option value="BUSCA MÚSICO">BUSCA MÚSICO</option>
                 <option value="ACTIVA">ACTIVA</option>
                 <option value="COMPLETA">COMPLETA</option>
@@ -444,40 +431,40 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Nivel de la banda *</label>
-              <select id="newBandLevel" required class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100">
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblNewBandLevel" class="block text-zinc-400 mb-1 truncate">Nivel de la banda *</label>
+              <select id="newBandLevel" required class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100">
                 <option value="Principiante / Local">Principiante / Local</option>
                 <option value="Intermedio">Intermedio</option>
                 <option value="Avanzado / Directo">Avanzado / Directo</option>
                 <option value="Sesión / Pro">Sesión / Pro</option>
               </select>
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Franja horaria ensayo *</label>
-              <input id="newBandTimeSlot" type="text" required placeholder="Ej. 19:30 - 22:00" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+            <div class="min-w-0">
+              <label id="lblNewBandSlot" class="block text-zinc-400 mb-1 truncate">Franja horaria ensayo *</label>
+              <input id="newBandTimeSlot" type="text" required placeholder="Ej. 19:30 - 22:00" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Días de ensayo *</label>
+          <div class="min-w-0">
+            <label id="lblNewBandDays" class="block text-zinc-400 mb-1">Días de ensayo *</label>
             <div id="newBandDaysChecks" class="flex flex-wrap gap-1.5"></div>
             <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-              <input id="newBandFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
-              <span>Horario / días flexibles o adaptables</span>
+              <input id="newBandFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
+              <span id="lblNewBandFlex">Horario / días flexibles o adaptables</span>
             </label>
           </div>
 
-          <div class="relative">
-            <label class="block text-zinc-400 mb-1">Estilos *</label>
+          <div class="relative min-w-0">
+            <label id="lblNewBandStyles" class="block text-zinc-400 mb-1">Estilos *</label>
             <button
               type="button"
               onclick="toggleMultiSelectDropdown('newBandStylesDropdown')"
-              class="w-full flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+              class="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <span id="newBandStylesTriggerText" class="truncate text-zinc-300">Selecciona estilos</span>
-              <span class="font-mono text-[10px] text-zinc-400">▾</span>
+              <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
             </button>
             <div
               id="newBandStylesDropdown"
@@ -486,41 +473,41 @@
             <div id="newBandStylesChips" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div class="relative">
-              <label class="block text-zinc-400 mb-1">Ciudad / Zona *</label>
-              <input id="newBandZone" type="text" required autocomplete="off" data-city-autocomplete="newBandZoneSuggestions" placeholder="Escribe ciudad..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="relative min-w-0">
+              <label id="lblNewBandZone" class="block text-zinc-400 mb-1 truncate">Ciudad / Zona *</label>
+              <input id="newBandZone" type="text" required autocomplete="off" data-city-autocomplete="newBandZoneSuggestions" placeholder="Escribe ciudad..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
               <div id="newBandZoneSuggestions" class="hidden city-suggestions-menu absolute left-0 right-0 mt-1 z-50 rounded-xl bg-[#141720] border border-zinc-700 shadow-2xl divide-y divide-zinc-800"></div>
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Correo de contacto</label>
-              <input id="newBandEmail" type="email" placeholder="banda@correo.com" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+            <div class="min-w-0">
+              <label id="lblNewBandEmail" class="block text-zinc-400 mb-1 truncate">Correo de contacto</label>
+              <input id="newBandEmail" type="email" placeholder="banda@correo.com" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
             </div>
           </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Influencias *</label>
-            <input id="newBandInfluences" type="text" required placeholder="Ej. The Clash, Queens of the Stone Age..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+          <div class="min-w-0">
+            <label id="lblNewBandInfluences" class="block text-zinc-400 mb-1">Influencias *</label>
+            <input id="newBandInfluences" type="text" required placeholder="Ej. The Clash, Queens of the Stone Age..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
           </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Local / notas de ensayo *</label>
-            <input id="newBandSchedule" type="text" required placeholder="Ej. Local en Pol. Can Feu, equipo propio..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
+          <div class="min-w-0">
+            <label id="lblNewBandSchedule" class="block text-zinc-400 mb-1">Local / notas de ensayo *</label>
+            <input id="newBandSchedule" type="text" required placeholder="Ej. Local en Pol. Can Feu, equipo propio..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100" />
           </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">Descripción / Bio de la banda *</label>
-            <textarea id="newBandTagline" rows="2" required placeholder="Temas propios, repertorio, objetivos..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100"></textarea>
+          <div class="min-w-0">
+            <label id="lblNewBandTagline" class="block text-zinc-400 mb-1">Descripción / Bio de la banda *</label>
+            <textarea id="newBandTagline" rows="2" required placeholder="Temas propios, repertorio, objetivos..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100"></textarea>
           </div>
 
-          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800/90 p-2.5 space-y-2">
-            <span class="block font-mono text-[10px] uppercase text-amber-400">Enlaces musicales y RRSS (opcionales)</span>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="newBandYoutube" type="text" placeholder="youtube.com/@banda" class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
-              <input id="newBandInstagram" type="text" placeholder="instagram.com/banda" class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
-              <input id="newBandBandcamp" type="text" placeholder="banda.bandcamp.com" class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
-              <input id="newBandSpotify" type="text" placeholder="open.spotify.com/..." class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800/90 p-2.5 space-y-2 min-w-0">
+            <span id="lblNewBandLinks" class="block font-mono text-[10px] uppercase text-amber-400">Enlaces musicales y RRSS (opcionales)</span>
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <input id="newBandYoutube" type="text" placeholder="youtube.com/@banda" class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
+              <input id="newBandInstagram" type="text" placeholder="instagram.com/banda" class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
+              <input id="newBandBandcamp" type="text" placeholder="banda.bandcamp.com" class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
+              <input id="newBandSpotify" type="text" placeholder="open.spotify.com/..." class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100" />
             </div>
           </div>
 
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer">
+          <button id="btnSaveNewBand" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer">
             Guardar banda
           </button>
         </form>
@@ -529,54 +516,54 @@
           <span id="bandsCountLabel">0 bandas</span>
         </div>
 
-        <div id="bandsDirectoryList" class="rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
+        <div id="bandsDirectoryList" class="w-full min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
       </section>
 
       <!-- Vista dedicada de Ficha de Banda -->
-      <section id="viewBandProfile" class="hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
+      <section id="viewBandProfile" class="hidden w-full min-w-0 space-y-3">
+        <div class="flex items-center justify-between gap-2 min-w-0">
           <button
             type="button"
             onclick="closeDedicatedBandView()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14171f] hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-200 cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14171f] hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-200 cursor-pointer shrink-0"
           >
             ← <span id="btnBackFromBandLabel">Volver a Bandas</span>
           </button>
-          <div id="bandDedicatedTopActions" class="flex items-center gap-1.5"></div>
+          <div id="bandDedicatedTopActions" class="flex items-center gap-1.5 shrink-0"></div>
         </div>
 
-        <div id="bandDedicatedContent" class="space-y-3"></div>
+        <div id="bandDedicatedContent" class="w-full min-w-0 space-y-3"></div>
       </section>
 
       <!-- Mensajes privados (1 a 1 por anuncio) -->
-      <section id="viewMessages" class="hidden space-y-3">
-        <div id="conversationsInboxView" class="space-y-3">
-          <div>
-            <h1 id="messagesTitle" class="font-display text-base font-bold text-zinc-100">Mensajes privados</h1>
-            <p id="messagesSubtitle" class="text-xs text-zinc-400">Conversaciones 1 a 1 vinculadas a cada anuncio.</p>
+      <section id="viewMessages" class="hidden w-full min-w-0 space-y-3">
+        <div id="conversationsInboxView" class="w-full min-w-0 space-y-3">
+          <div class="min-w-0">
+            <h1 id="messagesTitle" class="font-display text-base font-bold text-zinc-100 truncate">Mensajes privados</h1>
+            <p id="messagesSubtitle" class="text-xs text-zinc-400 truncate">Conversaciones 1 a 1 vinculadas a cada anuncio.</p>
           </div>
-          <div id="conversationsList" class="rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
+          <div id="conversationsList" class="w-full min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden"></div>
         </div>
 
-        <div id="activeChatThreadView" class="hidden rounded-2xl bg-[#111318] border border-zinc-800/90 overflow-hidden flex flex-col">
-          <div class="p-3 bg-[#141720] border-b border-zinc-800 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="closePrivateThread()" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 cursor-pointer shrink-0">
+        <div id="activeChatThreadView" class="hidden w-full min-w-0 rounded-2xl bg-[#111318] border border-zinc-800/90 overflow-hidden flex flex-col">
+          <div class="p-3 bg-[#141720] border-b border-zinc-800 flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <button id="btnBackToInbox" type="button" onclick="closePrivateThread()" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 cursor-pointer shrink-0">
                 ← Volver
               </button>
               <button
                 type="button"
                 onclick="openPeerReadOnlyProfile()"
-                class="flex items-center gap-2 min-w-0 text-left group cursor-pointer"
+                class="flex items-center gap-2 min-w-0 flex-1 text-left group cursor-pointer"
               >
                 <span id="threadPeerAvatar" class="w-8 h-8 rounded-xl bg-[#0b0d12] border border-zinc-700 group-hover:border-amber-500 overflow-hidden inline-flex items-center justify-center font-mono text-[10px] font-bold text-amber-400 shrink-0">MM</span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <p id="threadPeerName" class="text-xs font-bold text-zinc-100 group-hover:text-amber-400 truncate underline decoration-zinc-600 group-hover:decoration-amber-400">Músico</p>
                   <button
                     id="threadAdLinkBtn"
                     type="button"
                     onclick="event.stopPropagation(); jumpToLinkedAdFromThread()"
-                    class="text-[11px] text-amber-400 hover:underline truncate block text-left cursor-pointer"
+                    class="text-[11px] text-amber-400 hover:underline truncate block text-left max-w-full cursor-pointer"
                   >
                     Anuncio →
                   </button>
@@ -589,29 +576,29 @@
           </div>
 
           <!-- Barra rápida para invitar al interlocutor a una banda -->
-          <div id="threadInviteBar" class="hidden px-3 py-2 bg-[#12151e] border-b border-zinc-800/90 flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="font-mono text-[10px] text-amber-400 shrink-0">Invitar a banda:</span>
-            <select id="threadInviteBandSelect" class="flex-1 min-w-[120px] rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] text-zinc-100"></select>
-            <select id="threadInviteInstSelect" class="rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] text-zinc-100"></select>
-            <button type="button" onclick="inviteChatPeerToBand()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] cursor-pointer shrink-0">
+          <div id="threadInviteBar" class="hidden px-3 py-2 bg-[#12151e] border-b border-zinc-800/90 flex items-center gap-2 text-[11px] min-w-0">
+            <span id="lblThreadInvite" class="font-mono text-[10px] text-amber-400 shrink-0">Invitar:</span>
+            <select id="threadInviteBandSelect" class="min-w-0 flex-1 rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] text-zinc-100"></select>
+            <select id="threadInviteInstSelect" class="min-w-0 max-w-[105px] rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] text-zinc-100"></select>
+            <button id="btnThreadInvite" type="button" onclick="inviteChatPeerToBand()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] cursor-pointer shrink-0">
               Invitar
             </button>
           </div>
 
-          <div id="peerProfileReadOnlyCard" class="hidden p-3.5 bg-[#161923] border-b border-amber-500/35 space-y-2.5 text-xs"></div>
+          <div id="peerProfileReadOnlyCard" class="hidden p-3.5 bg-[#161923] border-b border-amber-500/35 space-y-2.5 text-xs min-w-0"></div>
 
-          <div id="threadMessagesScroll" class="p-3 space-y-2.5 max-h-[60vh] min-h-[260px] overflow-y-auto bg-[#0b0d12]"></div>
+          <div id="threadMessagesScroll" class="p-3 space-y-2.5 max-h-[60vh] min-h-[260px] overflow-y-auto overflow-x-hidden bg-[#0b0d12]"></div>
 
-          <form id="sendPrivateMessageForm" class="p-2.5 bg-[#111318] border-t border-zinc-800 flex items-center gap-2">
+          <form id="sendPrivateMessageForm" class="p-2.5 bg-[#111318] border-t border-zinc-800 flex items-center gap-2 min-w-0">
             <input
               id="privateMessageInput"
               type="text"
               required
               autocomplete="off"
               placeholder="Escribe un mensaje privado..."
-              class="flex-1 rounded-xl bg-[#0b0d12] border border-zinc-800 focus:border-amber-500 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none"
+              class="flex-1 min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 focus:border-amber-500 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none"
             />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer shrink-0">
+            <button id="btnSendPrivateMessage" type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer shrink-0">
               Enviar
             </button>
           </form>
@@ -619,13 +606,14 @@
       </section>
 
       <!-- Publicar / Editar Anuncio -->
-      <section id="viewPublish" class="hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h1 id="publishFormHeading" class="font-display text-base font-bold text-zinc-100">Nuevo anuncio</h1>
-            <p id="publishFormSubtitle" class="text-xs text-zinc-400">Los interesados te escribirán por chat privado.</p>
+      <section id="viewPublish" class="hidden w-full min-w-0 space-y-3">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0 flex-1">
+            <h1 id="publishFormHeading" class="font-display text-base font-bold text-zinc-100 truncate">Nuevo anuncio</h1>
+            <p id="publishFormSubtitle" class="text-xs text-zinc-400 truncate">Los interesados te escribirán por chat privado.</p>
           </div>
           <button
+            id="btnBackFromPublish"
             type="button"
             onclick="cancelPublishOrEditAd()"
             class="px-3 py-1.5 rounded-xl bg-[#14171f] hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-200 cursor-pointer shrink-0"
@@ -634,18 +622,18 @@
           </button>
         </div>
 
-        <form id="quickPublishForm" class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Tipo de anuncio *</label>
-              <select id="pubType" onchange="syncPublishBandSelector()" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
+        <form id="quickPublishForm" class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs min-w-0">
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblPubType" class="block text-zinc-400 mb-1 truncate">Tipo de anuncio *</label>
+              <select id="pubType" onchange="syncPublishBandSelector()" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
                 <option value="Buscar banda">Buscar banda</option>
                 <option value="Buscar músico">Buscar músico</option>
               </select>
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Estado del anuncio *</label>
-              <select id="pubStatus" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
+            <div class="min-w-0">
+              <label id="lblPubStatus" class="block text-zinc-400 mb-1 truncate">Estado del anuncio *</label>
+              <select id="pubStatus" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
                 <option value="open">Abierto</option>
                 <option value="paused">Pausado</option>
                 <option value="filled">Cubierto</option>
@@ -653,57 +641,57 @@
             </div>
           </div>
 
-          <div id="pubBandSelectorWrap" class="hidden space-y-1.5">
-            <label class="block text-zinc-400">Banda o estado del proyecto</label>
-            <select id="pubBandSelect" class="w-full rounded-xl bg-[#0b0d12] border border-amber-500/70 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500"></select>
-            <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400">
-              <span id="pubBandHelperText"></span>
+          <div id="pubBandSelectorWrap" class="hidden space-y-1.5 min-w-0">
+            <label id="lblPubBand" class="block text-zinc-400">Banda o estado del proyecto</label>
+            <select id="pubBandSelect" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-amber-500/70 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500"></select>
+            <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 min-w-0">
+              <span id="pubBandHelperText" class="truncate"></span>
               <button type="button" onclick="switchTab('community')" class="font-mono text-amber-400 hover:underline shrink-0 cursor-pointer">
                 + Crear banda
               </button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Título *</label>
-            <input id="pubTitle" type="text" required placeholder="Ej. Buscamos bajista para ensayos entre semana" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <div class="min-w-0">
+            <label id="lblPubTitle" class="block text-zinc-400 mb-1">Título *</label>
+            <input id="pubTitle" type="text" required placeholder="Ej. Buscamos bajista para ensayos entre semana" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Nivel *</label>
-              <select id="pubLevel" required class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblPubLevel" class="block text-zinc-400 mb-1 truncate">Nivel *</label>
+              <select id="pubLevel" required class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500">
                 <option value="Principiante / Local">Principiante / Local</option>
                 <option value="Intermedio">Intermedio</option>
                 <option value="Avanzado / Directo">Avanzado / Directo</option>
                 <option value="Sesión / Pro">Sesión / Pro</option>
               </select>
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Franja horaria *</label>
-              <input id="pubTimeSlot" type="text" required placeholder="Ej. 20:00 - 22:30" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <div class="min-w-0">
+              <label id="lblPubSlot" class="block text-zinc-400 mb-1 truncate">Franja horaria *</label>
+              <input id="pubTimeSlot" type="text" required placeholder="Ej. 20:00 - 22:30" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Días de ensayo / disponibilidad *</label>
+          <div class="min-w-0">
+            <label id="lblPubDays" class="block text-zinc-400 mb-1">Días de ensayo / disponibilidad *</label>
             <div id="pubDaysChecks" class="flex flex-wrap gap-1.5"></div>
             <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-              <input id="pubFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
-              <span>Horario / días flexibles</span>
+              <input id="pubFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
+              <span id="lblPubFlex">Horario / días flexibles</span>
             </label>
           </div>
 
-          <div class="space-y-2.5">
-            <div class="relative">
-              <label class="block text-zinc-400 mb-1">Instrumentos * (selección múltiple)</label>
+          <div class="space-y-2.5 min-w-0">
+            <div class="relative min-w-0">
+              <label id="lblPubInstruments" class="block text-zinc-400 mb-1">Instrumentos * (selección múltiple)</label>
               <button
                 type="button"
                 onclick="toggleMultiSelectDropdown('pubInstrumentsDropdown')"
-                class="w-full flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] hover:bg-[#10131b] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                class="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] hover:bg-[#10131b] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
               >
                 <span id="pubInstrumentsTriggerText" class="truncate text-zinc-300">Selecciona uno o más instrumentos</span>
-                <span class="font-mono text-[10px] text-zinc-400">▾</span>
+                <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
               </button>
               <div
                 id="pubInstrumentsDropdown"
@@ -712,15 +700,15 @@
               <div id="pubInstrumentsChips" class="flex flex-wrap gap-1 mt-1.5"></div>
             </div>
 
-            <div class="relative">
-              <label class="block text-zinc-400 mb-1">Estilos de música * (selección múltiple)</label>
+            <div class="relative min-w-0">
+              <label id="lblPubStyles" class="block text-zinc-400 mb-1">Estilos de música * (selección múltiple)</label>
               <button
                 type="button"
                 onclick="toggleMultiSelectDropdown('pubStylesDropdown')"
-                class="w-full flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] hover:bg-[#10131b] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                class="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] hover:bg-[#10131b] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
               >
                 <span id="pubStylesTriggerText" class="truncate text-zinc-300">Selecciona uno o más estilos</span>
-                <span class="font-mono text-[10px] text-zinc-400">▾</span>
+                <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
               </button>
               <div
                 id="pubStylesDropdown"
@@ -730,21 +718,21 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div class="relative">
-              <label class="block text-zinc-400 mb-1">Ciudad / Zona *</label>
-              <input id="pubZone" type="text" required autocomplete="off" data-city-autocomplete="pubZoneSuggestions" placeholder="Escribe ciudad en España..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="relative min-w-0">
+              <label id="lblPubZone" class="block text-zinc-400 mb-1 truncate">Ciudad / Zona *</label>
+              <input id="pubZone" type="text" required autocomplete="off" data-city-autocomplete="pubZoneSuggestions" placeholder="Escribe ciudad en España..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
               <div id="pubZoneSuggestions" class="hidden city-suggestions-menu absolute left-0 right-0 mt-1 z-50 rounded-xl bg-[#141720] border border-zinc-700 shadow-2xl divide-y divide-zinc-800"></div>
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Correo opcional (respaldo)</label>
-              <input id="pubContactEmail" type="email" placeholder="tu@correo.com" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <div class="min-w-0">
+              <label id="lblPubEmail" class="block text-zinc-400 mb-1 truncate">Correo opcional (respaldo)</label>
+              <input id="pubContactEmail" type="email" placeholder="tu@correo.com" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Detalles *</label>
-            <textarea id="pubDesc" rows="3" required placeholder="Local de ensayo, equipo, influencias o disponibilidad..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
+          <div class="min-w-0">
+            <label id="lblPubDesc" class="block text-zinc-400 mb-1">Detalles *</label>
+            <textarea id="pubDesc" rows="3" required placeholder="Local de ensayo, equipo, influencias o disponibilidad..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
           </div>
           <button id="btnSubmitPublishForm" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
             Publicar anuncio
@@ -753,37 +741,37 @@
       </section>
 
       <!-- Cuenta & Perfil -->
-      <section id="viewAccount" class="hidden space-y-3">
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span id="accountCardHeader" class="font-mono text-[10px] uppercase tracking-wider text-amber-400">Mi cuenta y perfil</span>
-            <span id="accountStatusPill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">CONECTADO</span>
+      <section id="viewAccount" class="hidden w-full min-w-0 space-y-3">
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span id="accountCardHeader" class="font-mono text-[10px] uppercase tracking-wider text-amber-400 truncate">Mi cuenta y perfil</span>
+            <span id="accountStatusPill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">CONECTADO</span>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <div id="accountProfileAvatarBox" class="w-14 h-14 rounded-2xl bg-[#161922] border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0 font-mono text-sm font-bold text-amber-400">
               MM
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h1 id="accountDisplayName" class="font-display text-base font-bold text-zinc-100 truncate">Músico</h1>
               <p id="accountDisplayMeta" class="text-xs text-zinc-400 truncate">Instrumento · Zona · Estilos</p>
               <p id="accountDisplayInfluences" class="text-[11px] text-amber-400/90 truncate mt-0.5"></p>
             </div>
           </div>
 
-          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span id="lblAccountLanguage" class="text-zinc-300 font-medium">Idioma de la aplicación</span>
-            <select id="accountLanguageSelect" onchange="changeAppLanguage(this.value)" class="rounded-lg bg-[#141720] border border-zinc-700 px-2.5 py-1 text-zinc-100 font-mono text-[11px] focus:outline-none focus:border-amber-500 cursor-pointer">
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2 text-xs min-w-0">
+            <span id="lblAccountLanguage" class="text-zinc-300 font-medium truncate">Idioma de la aplicación</span>
+            <select id="accountLanguageSelect" onchange="changeAppLanguage(this.value)" class="rounded-lg bg-[#141720] border border-zinc-700 px-2.5 py-1 text-zinc-100 font-mono text-[11px] focus:outline-none focus:border-amber-500 cursor-pointer shrink-0">
               <option value="es">Español (ES)</option>
               <option value="ca">Català (CA)</option>
               <option value="en">English (EN)</option>
             </select>
           </div>
 
-          <div class="rounded-xl bg-[#0b0d12] border border-amber-500/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="rounded-xl bg-[#0b0d12] border border-amber-500/30 px-3 py-2 flex items-center justify-between gap-2 text-xs min-w-0">
             <div class="min-w-0">
-              <span id="lblMyUniqueCode" class="block font-mono text-[10px] uppercase text-amber-400">Mi ID único de músico</span>
-              <span id="myUniqueCodeLabel" class="font-mono text-xs font-bold text-zinc-100 select-all">MM-0000-0000</span>
+              <span id="lblMyUniqueCode" class="block font-mono text-[10px] uppercase text-amber-400 truncate">Mi ID único de músico</span>
+              <span id="myUniqueCodeLabel" class="font-mono text-xs font-bold text-zinc-100 select-all truncate block">MM-0000-0000</span>
             </div>
             <button
               id="btnCopyUniqueCode"
@@ -795,71 +783,71 @@
             </button>
           </div>
 
-          <div class="pt-1 flex items-center justify-between border-t border-zinc-800/80 text-xs">
+          <div class="pt-1 flex items-center justify-between gap-2 border-t border-zinc-800/80 text-xs min-w-0">
             <span id="authUidLabel" class="font-mono text-[10px] text-zinc-400 truncate">UID: —</span>
-            <button id="btnSignOut" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-rose-950/60 text-rose-400 border border-zinc-800 font-semibold cursor-pointer">
+            <button id="btnSignOut" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-rose-950/60 text-rose-400 border border-zinc-800 font-semibold cursor-pointer shrink-0">
               Cerrar sesión
             </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-1 text-center">
-            <div class="rounded-xl bg-[#0c0e13] border border-zinc-800/90 p-2">
+          <div class="grid grid-cols-2 gap-2 pt-1 text-center min-w-0">
+            <div class="rounded-xl bg-[#0c0e13] border border-zinc-800/90 p-2 min-w-0">
               <p id="accountAdsCount" class="font-mono text-sm font-bold text-zinc-100">0</p>
-              <p id="lblAccountAdsCount" class="text-[10px] text-zinc-400">Anuncios</p>
+              <p id="lblAccountAdsCount" class="text-[10px] text-zinc-400 truncate">Anuncios</p>
             </div>
-            <div class="rounded-xl bg-[#0c0e13] border border-zinc-800/90 p-2">
+            <div class="rounded-xl bg-[#0c0e13] border border-zinc-800/90 p-2 min-w-0">
               <p id="accountMyBandsCount" class="font-mono text-sm font-bold text-amber-400">0</p>
-              <p id="lblAccountBandsCount" class="text-[10px] text-zinc-400">Mis bandas</p>
+              <p id="lblAccountBandsCount" class="text-[10px] text-zinc-400 truncate">Mis bandas</p>
             </div>
           </div>
         </div>
 
         <!-- Invitaciones a bandas pendientes -->
-        <div id="pendingBandInvitationsCard" class="hidden rounded-2xl bg-[#161923] border border-rose-500/40 p-4 space-y-2.5 text-xs">
+        <div id="pendingBandInvitationsCard" class="hidden rounded-2xl bg-[#161923] border border-rose-500/40 p-4 space-y-2.5 text-xs min-w-0">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span id="lblPendingInvites" class="font-mono text-[10px] uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               Invitaciones a bandas pendientes
             </span>
           </div>
-          <div id="pendingBandInvitationsList" class="space-y-2"></div>
+          <div id="pendingBandInvitationsList" class="space-y-2 min-w-0"></div>
         </div>
 
-        <!-- Ficha de "Mis bandas" + editor de banda + abandono con designación -->
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <h2 id="myBandsHeading" class="font-display text-sm font-bold text-zinc-100">Mis bandas</h2>
-            <button type="button" onclick="switchTab('community')" class="font-mono text-[10px] text-amber-400 hover:underline cursor-pointer">Ver todas →</button>
+        <!-- Ficha de "Mis bandas" + editor de banda -->
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="myBandsHeading" class="font-display text-sm font-bold text-zinc-100 truncate">Mis bandas</h2>
+            <button id="btnSeeAllBands" type="button" onclick="switchTab('community')" class="font-mono text-[10px] text-amber-400 hover:underline cursor-pointer shrink-0">Ver todas →</button>
           </div>
-          <div id="myBandsList" class="divide-y divide-zinc-800/80 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden"></div>
+          <div id="myBandsList" class="divide-y divide-zinc-800/80 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden min-w-0"></div>
 
-          <form id="editBandForm" class="hidden mt-3 rounded-xl bg-[#141720] border border-amber-500/40 p-3 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between">
-              <h3 id="editBandFormTitle" class="font-display text-xs font-bold text-amber-400">Editar banda</h3>
-              <button type="button" onclick="cancelEditBand()" class="font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer">Cancelar</button>
+          <form id="editBandForm" class="hidden mt-3 rounded-xl bg-[#141720] border border-amber-500/40 p-3 space-y-2.5 text-xs min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="editBandFormTitle" class="font-display text-xs font-bold text-amber-400 truncate">Editar banda</h3>
+              <button type="button" onclick="cancelEditBand()" class="font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer shrink-0">Cancelar</button>
             </div>
 
-            <div class="rounded-lg bg-[#0b0d12] border border-zinc-800 p-2 space-y-1.5">
+            <div class="rounded-lg bg-[#0b0d12] border border-zinc-800 p-2 space-y-1.5 min-w-0">
               <label class="block text-[10px] text-zinc-400">Foto de la banda</label>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <div id="editBandPhotoPreview" class="w-10 h-10 rounded-lg bg-[#161922] border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0 font-mono text-[10px] font-bold text-amber-400">
                   BND
                 </div>
                 <div class="flex-1 space-y-1 min-w-0">
-                  <input id="editBandPhotoFile" type="file" accept="image/*" class="w-full text-[10px] text-zinc-400 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200 cursor-pointer" />
-                  <input id="editBandPhotoUrl" type="text" placeholder="URL foto banda (https://...)" class="w-full rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
+                  <input id="editBandPhotoFile" type="file" accept="image/*" class="w-full min-w-0 text-[10px] text-zinc-400 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200 cursor-pointer" />
+                  <input id="editBandPhotoUrl" type="text" placeholder="URL foto banda (https://...)" class="w-full min-w-0 rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-zinc-400 mb-1">Nombre *</label>
-                <input id="editBandName" type="text" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Nombre *</label>
+                <input id="editBandName" type="text" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
               </div>
-              <div>
-                <label class="block text-[10px] text-zinc-400 mb-1">Estado *</label>
-                <select id="editBandStatus" class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100">
+              <div class="min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Estado *</label>
+                <select id="editBandStatus" class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100">
                   <option value="BUSCA MÚSICO">BUSCA MÚSICO</option>
                   <option value="ACTIVA">ACTIVA</option>
                   <option value="COMPLETA">COMPLETA</option>
@@ -867,40 +855,40 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-zinc-400 mb-1">Nivel *</label>
-                <select id="editBandLevel" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100">
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <div class="min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Nivel *</label>
+                <select id="editBandLevel" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100">
                   <option value="Principiante / Local">Principiante / Local</option>
                   <option value="Intermedio">Intermedio</option>
                   <option value="Avanzado / Directo">Avanzado / Directo</option>
                   <option value="Sesión / Pro">Sesión / Pro</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-[10px] text-zinc-400 mb-1">Franja horaria ensayo *</label>
-                <input id="editBandTimeSlot" type="text" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+              <div class="min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Franja horaria ensayo *</label>
+                <input id="editBandTimeSlot" type="text" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
               </div>
             </div>
 
-            <div>
+            <div class="min-w-0">
               <label class="block text-[10px] text-zinc-400 mb-1">Días de ensayo *</label>
               <div id="editBandDaysChecks" class="flex flex-wrap gap-1.5"></div>
               <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-                <input id="editBandFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+                <input id="editBandFlexible" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
                 <span>Horario / días flexibles o adaptables</span>
               </label>
             </div>
 
-            <div class="relative">
+            <div class="relative min-w-0">
               <label class="block text-[10px] text-zinc-400 mb-1">Estilos *</label>
               <button
                 type="button"
                 onclick="toggleMultiSelectDropdown('editBandStylesDropdown')"
-                class="w-full flex items-center justify-between gap-2 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-100 cursor-pointer"
+                class="w-full min-w-0 flex items-center justify-between gap-2 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-left text-zinc-100 cursor-pointer"
               >
                 <span id="editBandStylesTriggerText" class="truncate text-zinc-300">Selecciona estilos</span>
-                <span class="font-mono text-[10px] text-zinc-400">▾</span>
+                <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
               </button>
               <div
                 id="editBandStylesDropdown"
@@ -908,52 +896,52 @@
               ></div>
               <div id="editBandStylesChips" class="flex flex-wrap gap-1 mt-1"></div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="relative">
-                <label class="block text-[10px] text-zinc-400 mb-1">Ciudad / Zona *</label>
-                <input id="editBandZone" type="text" required autocomplete="off" data-city-autocomplete="editBandZoneSuggestions" class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+            <div class="grid grid-cols-2 gap-2 min-w-0">
+              <div class="relative min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Ciudad / Zona *</label>
+                <input id="editBandZone" type="text" required autocomplete="off" data-city-autocomplete="editBandZoneSuggestions" class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
                 <div id="editBandZoneSuggestions" class="hidden city-suggestions-menu absolute left-0 right-0 mt-1 z-50 rounded-xl bg-[#141720] border border-zinc-700 shadow-2xl divide-y divide-zinc-800"></div>
               </div>
-              <div>
-                <label class="block text-[10px] text-zinc-400 mb-1">Correo contacto</label>
-                <input id="editBandEmail" type="email" class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+              <div class="min-w-0">
+                <label class="block text-[10px] text-zinc-400 mb-1 truncate">Correo contacto</label>
+                <input id="editBandEmail" type="email" class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
               </div>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[10px] text-zinc-400 mb-1">Influencias *</label>
-              <input id="editBandInfluences" type="text" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+              <input id="editBandInfluences" type="text" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[10px] text-zinc-400 mb-1">Local / notas de ensayo *</label>
-              <input id="editBandSchedule" type="text" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
+              <input id="editBandSchedule" type="text" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[10px] text-zinc-400 mb-1">Descripción / Bio *</label>
-              <textarea id="editBandTagline" rows="2" required class="w-full rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100"></textarea>
+              <textarea id="editBandTagline" rows="2" required class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-800 px-2.5 py-1.5 text-zinc-100"></textarea>
             </div>
-            <div class="rounded-lg bg-[#0b0d12] border border-zinc-800 p-2 space-y-1.5">
+            <div class="rounded-lg bg-[#0b0d12] border border-zinc-800 p-2 space-y-1.5 min-w-0">
               <span class="block font-mono text-[10px] text-amber-400">YouTube · Instagram · Bandcamp · Spotify</span>
-              <input id="editBandYoutube" type="text" placeholder="youtube.com/@banda" class="w-full rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
-              <input id="editBandInstagram" type="text" placeholder="instagram.com/banda" class="w-full rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
-              <input id="editBandBandcamp" type="text" placeholder="banda.bandcamp.com" class="w-full rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
-              <input id="editBandSpotify" type="text" placeholder="open.spotify.com/..." class="w-full rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
+              <input id="editBandYoutube" type="text" placeholder="youtube.com/@banda" class="w-full min-w-0 rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
+              <input id="editBandInstagram" type="text" placeholder="instagram.com/banda" class="w-full min-w-0 rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
+              <input id="editBandBandcamp" type="text" placeholder="banda.bandcamp.com" class="w-full min-w-0 rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
+              <input id="editBandSpotify" type="text" placeholder="open.spotify.com/..." class="w-full min-w-0 rounded bg-[#111318] border border-zinc-800 px-2 py-1 text-[11px] text-zinc-100" />
             </div>
-            <button type="submit" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer">
+            <button id="btnSaveBandEdits" type="submit" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer">
               Guardar cambios de la banda
             </button>
           </form>
         </div>
 
         <!-- Formulario editable de perfil de músico -->
-        <form id="editAccountInfoForm" class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs">
-          <div class="flex items-center justify-between">
-            <h2 id="editProfileHeading" class="font-display text-sm font-bold text-zinc-100">Editar información de mi perfil</h2>
-            <span class="font-mono text-[10px] text-zinc-500">Perfil</span>
+        <form id="editAccountInfoForm" class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="editProfileHeading" class="font-display text-sm font-bold text-zinc-100 truncate">Editar información de mi perfil</h2>
+            <span class="font-mono text-[10px] text-zinc-500 shrink-0">Perfil</span>
           </div>
 
-          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2">
-            <label class="block text-zinc-400">Foto de perfil (archivo o URL)</label>
-            <div class="flex items-center gap-2.5">
+          <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2 min-w-0">
+            <label id="lblEditPhoto" class="block text-zinc-400">Foto de perfil (archivo o URL)</label>
+            <div class="flex items-center gap-2.5 min-w-0">
               <div id="editPhotoPreviewSmall" class="w-11 h-11 rounded-xl bg-[#161922] border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0 font-mono text-xs font-bold text-amber-400">
                 MM
               </div>
@@ -962,19 +950,20 @@
                   id="editPhotoFileInput"
                   type="file"
                   accept="image/*"
-                  class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer"
+                  class="w-full min-w-0 text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer"
                 />
                 <input
                   id="editPhotoUrlInput"
                   type="text"
                   placeholder="O pega URL de foto (https://...)"
-                  class="w-full rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+                  class="w-full min-w-0 rounded-lg bg-[#111318] border border-zinc-800 px-2.5 py-1.5 text-[11px] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
               <button
+                id="btnClearPhoto"
                 type="button"
                 onclick="clearAccountPhoto()"
-                class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/60 text-rose-400 border border-zinc-800 text-[10px] font-mono cursor-pointer"
+                class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/60 text-rose-400 border border-zinc-800 text-[10px] font-mono cursor-pointer shrink-0"
               >
                 Quitar
               </button>
@@ -982,38 +971,38 @@
             <p id="photoUploadStatusHint" class="hidden text-[10px] font-mono text-amber-300"></p>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Nombre</label>
-              <input id="editAccName" type="text" required class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblEditName" class="block text-zinc-400 mb-1 truncate">Nombre</label>
+              <input id="editAccName" type="text" required class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
             </div>
-            <div>
-              <label class="block text-zinc-400 mb-1">Alias</label>
-              <input id="editAccAlias" type="text" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
+            <div class="min-w-0">
+              <label id="lblEditAlias" class="block text-zinc-400 mb-1 truncate">Alias</label>
+              <input id="editAccAlias" type="text" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-zinc-400 mb-1">Instrumento principal</label>
-              <select id="editAccInstrumentSelect" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500"></select>
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <div class="min-w-0">
+              <label id="lblEditInstrument" class="block text-zinc-400 mb-1 truncate">Instrumento principal</label>
+              <select id="editAccInstrumentSelect" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500"></select>
             </div>
-            <div class="relative">
-              <label class="block text-zinc-400 mb-1">Ciudad / Zona</label>
-              <input id="editAccZone" type="text" required autocomplete="off" data-city-autocomplete="editAccZoneSuggestions" placeholder="Escribe ciudad en España..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
+            <div class="relative min-w-0">
+              <label id="lblEditZone" class="block text-zinc-400 mb-1 truncate">Ciudad / Zona</label>
+              <input id="editAccZone" type="text" required autocomplete="off" data-city-autocomplete="editAccZoneSuggestions" placeholder="Escribe ciudad en España..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-500" />
               <div id="editAccZoneSuggestions" class="hidden city-suggestions-menu absolute left-0 right-0 mt-1 z-50 rounded-xl bg-[#141720] border border-zinc-700 shadow-2xl divide-y divide-zinc-800"></div>
             </div>
           </div>
 
-          <div class="relative">
-            <label class="block text-zinc-400 mb-1">Estilos</label>
+          <div class="relative min-w-0">
+            <label id="lblEditStyles" class="block text-zinc-400 mb-1">Estilos</label>
             <button
               type="button"
               onclick="toggleMultiSelectDropdown('profileStylesDropdown')"
-              class="w-full flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+              class="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-left text-zinc-100 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <span id="profileStylesTriggerText" class="truncate text-zinc-300">Selecciona estilos</span>
-              <span class="font-mono text-[10px] text-zinc-400">▾</span>
+              <span class="font-mono text-[10px] text-zinc-400 shrink-0">▾</span>
             </button>
             <div
               id="profileStylesDropdown"
@@ -1022,19 +1011,19 @@
             <div id="profileStylesChips" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Influencias</label>
-            <input id="editAccInfluences" type="text" placeholder="Ej. Foo Fighters, Turbonegro, Dead Kennedys" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <div class="min-w-0">
+            <label id="lblEditInfluences" class="block text-zinc-400 mb-1">Influencias</label>
+            <input id="editAccInfluences" type="text" placeholder="Ej. Foo Fighters, Turbonegro, Dead Kennedys" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Correo de contacto (opcional)</label>
-            <input id="editAccContactEmail" type="email" placeholder="tu@correo.com" class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <div class="min-w-0">
+            <label id="lblEditEmail" class="block text-zinc-400 mb-1">Correo de contacto (opcional)</label>
+            <input id="editAccContactEmail" type="email" placeholder="tu@correo.com" class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div>
-            <label class="block text-zinc-400 mb-1">Disponibilidad y equipo</label>
-            <textarea id="editAccBio" rows="2" placeholder="Amplis, días de ensayo, disponibilidad..." class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
+          <div class="min-w-0">
+            <label id="lblEditBio" class="block text-zinc-400 mb-1">Disponibilidad y equipo</label>
+            <textarea id="editAccBio" rows="2" placeholder="Amplis, días de ensayo, disponibilidad..." class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
           </div>
 
           <button id="btnSaveProfile" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition cursor-pointer">
@@ -1101,7 +1090,6 @@
     const googleProvider = new GoogleAuthProvider();
 
     const DAYS_OF_WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    const LEVELS_CATALOG = ['Principiante / Local', 'Intermedio', 'Avanzado / Directo', 'Sesión / Pro'];
 
     let currentLang = localStorage.getItem('musicmate_lang') || 'es';
     let isGuestSession = false;
@@ -1113,6 +1101,10 @@
         gateOrEmailLabel: 'o con correo',
         gateLoginBtn: 'Entrar',
         gateRegisterBtn: 'Registrarse',
+        guestAccessBtn: 'Acceso como invitado',
+        guestNoticeText: 'Modo invitado: solo podrás ver anuncios y fichas en lectura. No podrás publicar anuncios, contestar chats, crear/editar bandas ni guardar cambios.',
+        cancelBtn: 'Cancelar',
+        confirmGuestBtn: 'Entrar como invitado',
         headerSubtitle: 'Músicos y bandas',
         tabExplore: 'Explorar',
         tabBands: 'Bandas',
@@ -1120,6 +1112,19 @@
         tabAccount: 'Cuenta',
         searchPlaceholder: 'Buscar instrumento, banda, estilo o ciudad...',
         filtersBtn: 'Filtros',
+        filterStylesLabel: 'Estilos',
+        filterInstrumentsLabel: 'Instrumentos',
+        filterDaysLabel: 'Días de ensayo',
+        filterLevelLabel: 'Nivel',
+        filterStatusLabel: 'Estado anuncio',
+        filterCityLabel: 'Ciudad / Zona',
+        filterBandOnlyLabel: 'Solo con banda',
+        clearAllBtn: 'Limpiar todo',
+        allStylesOption: 'Todos los estilos',
+        allInstrumentsOption: 'Todos los instr.',
+        anyDayOption: 'Cualquier día',
+        allLevelsOption: 'Todos los niveles',
+        allOption: 'Todos',
         exploreCtaTitle: '¿Buscas banda o músico?',
         exploreCtaSub: 'Publica tu anuncio en segundos',
         publishBtn: '+ Publicar',
@@ -1131,18 +1136,29 @@
         statusPaused: 'Pausado',
         bandsTitle: 'Bandas',
         bandsSubtitle: 'Explora bandas registradas, filtra y abre su ficha completa.',
+        bandActiveAdsLabel: 'Con vacantes abiertas',
         newBandBtn: '+ Nueva banda',
+        saveBandBtn: 'Guardar banda',
         backToBands: 'Volver a Bandas',
         messagesTitle: 'Mensajes privados',
         messagesSubtitle: 'Conversaciones 1 a 1 vinculadas a cada anuncio.',
+        backBtn: '← Volver',
+        sendBtn: 'Enviar',
+        publishHeading: 'Nuevo anuncio',
+        publishSubtitle: 'Los interesados te escribirán por chat privado.',
+        submitPublishBtn: 'Publicar anuncio',
         accountCardHeader: 'Mi cuenta y perfil',
         accountLangLabel: 'Idioma de la aplicación',
         myUniqueCodeLabel: 'Mi ID único de músico',
         copyIdBtn: 'Copiar ID',
         signOutBtn: 'Cerrar sesión',
+        accountAdsCountLabel: 'Anuncios',
+        accountBandsCountLabel: 'Mis bandas',
         myBandsHeading: 'Mis bandas',
+        seeAllBandsBtn: 'Ver todas →',
         editProfileHeading: 'Editar información de mi perfil',
         saveProfileBtn: 'Guardar perfil',
+        clearPhotoBtn: 'Quitar',
         leaveBandBtn: 'Abandonar',
         confirmLeaveBand: '¿Seguro que quieres abandonar esta banda?',
         confirmDeleteBand: '¿Seguro que quieres eliminar esta banda de forma permanente?',
@@ -1155,6 +1171,10 @@
         gateOrEmailLabel: 'o amb correu',
         gateLoginBtn: 'Entra',
         gateRegisterBtn: 'Registra’t',
+        guestAccessBtn: 'Accés com a convidat',
+        guestNoticeText: 'Mode convidat: només podràs veure anuncis i fitxes en lectura. No podràs publicar anuncis, respondre xats, crear/editar bandes ni desar canvis.',
+        cancelBtn: 'Cancel·la',
+        confirmGuestBtn: 'Entra com a convidat',
         headerSubtitle: 'Músics i bandes',
         tabExplore: 'Explorar',
         tabBands: 'Bandes',
@@ -1162,9 +1182,22 @@
         tabAccount: 'Compte',
         searchPlaceholder: 'Cerca instrument, banda, estil o ciutat...',
         filtersBtn: 'Filtres',
+        filterStylesLabel: 'Estils',
+        filterInstrumentsLabel: 'Instruments',
+        filterDaysLabel: 'Dies d’assaig',
+        filterLevelLabel: 'Nivell',
+        filterStatusLabel: 'Estat anunci',
+        filterCityLabel: 'Ciutat / Zona',
+        filterBandOnlyLabel: 'Només amb banda',
+        clearAllBtn: 'Neteja-ho tot',
+        allStylesOption: 'Tots els estils',
+        allInstrumentsOption: 'Tots els instr.',
+        anyDayOption: 'Qualsevol dia',
+        allLevelsOption: 'Tots els nivells',
+        allOption: 'Tots',
         exploreCtaTitle: 'Busques banda o músic?',
         exploreCtaSub: 'Publica el teu anunci en segons',
-        publishBtn: '+ Publicar',
+        publishBtn: '+ Publica',
         catAll: 'Tots',
         catBand: 'Buscar banda',
         catMusician: 'Buscar músic',
@@ -1173,18 +1206,29 @@
         statusPaused: 'Pausat',
         bandsTitle: 'Bandes',
         bandsSubtitle: 'Explora bandes registrades, filtra i obre la seva fitxa completa.',
+        bandActiveAdsLabel: 'Amb vacants obertes',
         newBandBtn: '+ Nova banda',
-        backToBands: 'Tornar a Bandes',
+        saveBandBtn: 'Desa banda',
+        backToBands: 'Torna a Bandes',
         messagesTitle: 'Missatges privats',
         messagesSubtitle: 'Converses 1 a 1 vinculades a cada anunci.',
+        backBtn: '← Torna',
+        sendBtn: 'Envia',
+        publishHeading: 'Nou anunci',
+        publishSubtitle: 'Els interessats t’escriuran per xat privat.',
+        submitPublishBtn: 'Publica anunci',
         accountCardHeader: 'El meu compte i perfil',
         accountLangLabel: 'Idioma de l’aplicació',
         myUniqueCodeLabel: 'El meu ID únic de músic',
         copyIdBtn: 'Copia ID',
         signOutBtn: 'Tanca sessió',
+        accountAdsCountLabel: 'Anuncis',
+        accountBandsCountLabel: 'Les meves bandes',
         myBandsHeading: 'Les meves bandes',
+        seeAllBandsBtn: 'Veure-les totes →',
         editProfileHeading: 'Edita la informació del meu perfil',
         saveProfileBtn: 'Desa perfil',
+        clearPhotoBtn: 'Treure',
         leaveBandBtn: 'Abandonar',
         confirmLeaveBand: 'Segur que vols abandonar aquesta banda?',
         confirmDeleteBand: 'Segur que vols eliminar aquesta banda permanentment?',
@@ -1197,6 +1241,10 @@
         gateOrEmailLabel: 'or with email',
         gateLoginBtn: 'Sign in',
         gateRegisterBtn: 'Sign up',
+        guestAccessBtn: 'Guest access',
+        guestNoticeText: 'Guest mode: read-only access to listings and profiles. You cannot post ads, reply in chats, create/edit bands, or save changes.',
+        cancelBtn: 'Cancel',
+        confirmGuestBtn: 'Enter as guest',
         headerSubtitle: 'Musicians & bands',
         tabExplore: 'Explore',
         tabBands: 'Bands',
@@ -1204,6 +1252,19 @@
         tabAccount: 'Account',
         searchPlaceholder: 'Search instrument, band, style or city...',
         filtersBtn: 'Filters',
+        filterStylesLabel: 'Styles',
+        filterInstrumentsLabel: 'Instruments',
+        filterDaysLabel: 'Rehearsal days',
+        filterLevelLabel: 'Level',
+        filterStatusLabel: 'Ad status',
+        filterCityLabel: 'City / Area',
+        filterBandOnlyLabel: 'Band-linked only',
+        clearAllBtn: 'Clear all',
+        allStylesOption: 'All styles',
+        allInstrumentsOption: 'All instr.',
+        anyDayOption: 'Any day',
+        allLevelsOption: 'All levels',
+        allOption: 'All',
         exploreCtaTitle: 'Looking for a band or musician?',
         exploreCtaSub: 'Post your classified ad in seconds',
         publishBtn: '+ Post Ad',
@@ -1215,18 +1276,29 @@
         statusPaused: 'Paused',
         bandsTitle: 'Bands',
         bandsSubtitle: 'Browse registered bands, filter, and open their full profile.',
+        bandActiveAdsLabel: 'With open vacancies',
         newBandBtn: '+ New band',
+        saveBandBtn: 'Save band',
         backToBands: 'Back to Bands',
         messagesTitle: 'Private messages',
         messagesSubtitle: '1-on-1 chats linked to each listing.',
+        backBtn: '← Back',
+        sendBtn: 'Send',
+        publishHeading: 'New listing',
+        publishSubtitle: 'Interested musicians will message you privately.',
+        submitPublishBtn: 'Post listing',
         accountCardHeader: 'My account & profile',
         accountLangLabel: 'App language',
         myUniqueCodeLabel: 'My unique musician ID',
         copyIdBtn: 'Copy ID',
         signOutBtn: 'Sign out',
+        accountAdsCountLabel: 'Listings',
+        accountBandsCountLabel: 'My bands',
         myBandsHeading: 'My bands',
+        seeAllBandsBtn: 'See all →',
         editProfileHeading: 'Edit my profile info',
         saveProfileBtn: 'Save profile',
+        clearPhotoBtn: 'Remove',
         leaveBandBtn: 'Leave',
         confirmLeaveBand: 'Are you sure you want to leave this band?',
         confirmDeleteBand: 'Are you sure you want to permanently delete this band?',
@@ -1261,7 +1333,7 @@
       startPublicReadListeners();
       updateAccountHeaderCard();
       window.switchTab('explore');
-      showAppNotice('Modo invitado activo: solo lectura de anuncios y bandas.');
+      showAppNotice(t('guestNoticeText'));
     };
 
     function applyTranslations() {
@@ -1274,11 +1346,30 @@
       setTxt('gateOrEmailLabel', 'gateOrEmailLabel');
       setTxt('gateLoginBtn', 'gateLoginBtn');
       setTxt('gateRegisterBtn', 'gateRegisterBtn');
+      setTxt('btnGuestAccess', 'guestAccessBtn');
+      setTxt('guestNoticeText', 'guestNoticeText');
+      setTxt('btnCancelGuest', 'cancelBtn');
+      setTxt('btnConfirmGuest', 'confirmGuestBtn');
       setTxt('headerSubtitle', 'headerSubtitle');
       setTxt('tabBtnExplore', 'tabExplore');
       setTxt('tabBtnCommunity', 'tabBands');
       setTxt('tabLabelMessages', 'tabMessages');
       setTxt('tabLabelAccount', 'tabAccount');
+      setTxt('lblFilterStyles', 'filterStylesLabel');
+      setTxt('lblFilterInstruments', 'filterInstrumentsLabel');
+      setTxt('lblFilterDays', 'filterDaysLabel');
+      setTxt('lblFilterLevel', 'filterLevelLabel');
+      setTxt('lblFilterAdStatus', 'filterStatusLabel');
+      setTxt('lblFilterCity', 'filterCityLabel');
+      setTxt('lblFilterBandOnly', 'filterBandOnlyLabel');
+      setTxt('btnClearFilters', 'clearAllBtn');
+      setTxt('optFilterLevelAll', 'allLevelsOption');
+      setTxt('optFilterStatusAll', 'allOption');
+      setTxt('optFilterStatusOpen', 'statusOpen');
+      setTxt('optFilterStatusFilled', 'statusFilled');
+      setTxt('optFilterStatusPaused', 'statusPaused');
+      setTxt('optBandStyleAll', 'allStylesOption');
+      setTxt('lblBandActiveAds', 'bandActiveAdsLabel');
       setTxt('exploreCtaTitle', 'exploreCtaTitle');
       setTxt('exploreCtaSub', 'exploreCtaSub');
       setTxt('btnPublishFromExplore', 'publishBtn');
@@ -1288,17 +1379,30 @@
       setTxt('bandsTitle', 'bandsTitle');
       setTxt('bandsSubtitle', 'bandsSubtitle');
       setTxt('btnToggleCreateBand', 'newBandBtn');
+      setTxt('btnSaveNewBand', 'saveBandBtn');
       setTxt('btnBackFromBandLabel', 'backToBands');
       setTxt('messagesTitle', 'messagesTitle');
       setTxt('messagesSubtitle', 'messagesSubtitle');
+      setTxt('btnBackToInbox', 'backBtn');
+      setTxt('btnSendPrivateMessage', 'sendBtn');
+      setTxt('publishFormSubtitle', 'publishSubtitle');
       setTxt('accountCardHeader', 'accountCardHeader');
       setTxt('lblAccountLanguage', 'accountLangLabel');
       setTxt('lblMyUniqueCode', 'myUniqueCodeLabel');
       setTxt('btnCopyUniqueCode', 'copyIdBtn');
       setTxt('btnSignOut', 'signOutBtn');
+      setTxt('lblAccountAdsCount', 'accountAdsCountLabel');
+      setTxt('lblAccountBandsCount', 'accountBandsCountLabel');
       setTxt('myBandsHeading', 'myBandsHeading');
+      setTxt('btnSeeAllBands', 'seeAllBandsBtn');
       setTxt('editProfileHeading', 'editProfileHeading');
       setTxt('btnSaveProfile', 'saveProfileBtn');
+      setTxt('btnClearPhoto', 'clearPhotoBtn');
+
+      if (!editingAdId) {
+        setTxt('publishFormHeading', 'publishHeading');
+        setTxt('btnSubmitPublishForm', 'submitPublishBtn');
+      }
 
       const searchIn = document.getElementById('quickSearchInput');
       if (searchIn) searchIn.placeholder = t('searchPlaceholder');
@@ -1306,7 +1410,7 @@
       const langSel = document.getElementById('accountLanguageSelect');
       if (langSel) langSel.value = currentLang;
 
-      renderMultiSelectControls(true);
+      renderMultiSelectControls(false);
       renderFeed();
       renderBandsSection();
       updateAccountHeaderCard();
@@ -1603,7 +1707,7 @@
     function renderDayCheckboxes(containerId, prefix, preselected = []) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      box.innerHTML = DAYS_OF_WEEK.map((day, idx) => {
+      box.innerHTML = DAYS_OF_WEEK.map((day) => {
         const checked = preselected.includes(day);
         return `
           <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0b0d12] border border-zinc-800 text-[11px] text-zinc-200 cursor-pointer">
@@ -1684,7 +1788,7 @@
 
     window.switchTab = function switchTab(tabName) {
       if (isGuestSession && (tabName === 'messages' || tabName === 'account' || tabName === 'publish')) {
-        return requireAuthenticated(tabName === 'messages' ? 'Mensajes' : tabName === 'account' ? 'Cuenta' : 'Publicar');
+        return requireAuthenticated(tabName === 'messages' ? t('tabMessages') : tabName === 'account' ? t('tabAccount') : t('publishBtn'));
       }
 
       const views = {
@@ -1718,8 +1822,8 @@
       Object.keys(buttons).forEach((key) => {
         if (!buttons[key]) return;
         const baseClasses = (key === 'messages' || key === 'account')
-          ? 'relative py-1.5 rounded-lg transition cursor-pointer inline-flex items-center justify-center gap-1 '
-          : 'py-1.5 rounded-lg transition cursor-pointer ';
+          ? 'relative min-w-0 py-1.5 px-1 rounded-lg transition cursor-pointer inline-flex items-center justify-center gap-1 '
+          : 'min-w-0 truncate py-1.5 px-1 rounded-lg transition cursor-pointer ';
         buttons[key].className = baseClasses + (key === highlightedTab
           ? 'bg-zinc-800 text-amber-400'
           : 'text-zinc-400 hover:text-zinc-100');
@@ -1732,15 +1836,15 @@
     };
 
     window.openPublishView = function openPublishView() {
-      if (!requireAuthenticated('Publicar anuncio')) return;
+      if (!requireAuthenticated(t('publishBtn'))) return;
       editingAdId = null;
-      document.getElementById('publishFormHeading').textContent = 'Nuevo anuncio';
-      document.getElementById('btnSubmitPublishForm').textContent = 'Publicar anuncio';
+      document.getElementById('publishFormHeading').textContent = t('publishHeading');
+      document.getElementById('btnSubmitPublishForm').textContent = t('submitPublishBtn');
       document.getElementById('quickPublishForm')?.reset();
       document.getElementById('pubType').value = 'Buscar banda';
       document.getElementById('pubStatus').value = 'open';
       document.getElementById('pubLevel').value = 'Intermedio';
-      document.getElementById('pubZone').value = '';
+      document.getElementById('pubZone').value = activeUser.zone || '';
       setCheckedDays('pub', []);
       selectedPublishInstruments = [];
       selectedPublishStyles = [];
@@ -1790,6 +1894,7 @@
 
     window.cancelPublishOrEditAd = function cancelPublishOrEditAd() {
       editingAdId = null;
+      applyTranslations();
       window.switchTab('explore');
     };
 
@@ -1800,7 +1905,7 @@
           status: newStatus,
           updatedAt: serverTimestamp()
         });
-        showAppNotice(`Estado del anuncio actualizado: ${getAdStatusMeta(newStatus).label}.`);
+        showAppNotice(`${t('filterStatusLabel')}: ${getAdStatusMeta(newStatus).label}.`);
       } catch (err) {
         showAppNotice(formatFirebaseError(err));
       }
@@ -1840,8 +1945,8 @@
         const el = document.getElementById(id);
         if (!el) return;
         el.className = val === activeAdCategory
-          ? 'py-1.5 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer'
-          : 'py-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer';
+          ? 'min-w-0 truncate py-1.5 px-1 rounded-lg bg-zinc-800 text-amber-400 transition cursor-pointer'
+          : 'min-w-0 truncate py-1.5 px-1 rounded-lg text-zinc-400 hover:text-zinc-100 transition cursor-pointer';
       });
       renderFeed();
     };
@@ -1952,10 +2057,10 @@
         return `
           <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-zinc-800/80 cursor-pointer text-xs text-zinc-200">
             <span class="flex items-center gap-2 truncate">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMultiOption('${groupKey}', '${escapeHtml(opt).replace(/'/g, "\\'")}')" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMultiOption('${groupKey}', '${escapeHtml(opt).replace(/'/g, "\\'")}')" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 cursor-pointer shrink-0" />
               <span class="truncate">${escapeHtml(opt)}</span>
             </span>
-            ${checked ? '<span class="font-mono text-[10px] text-amber-400">✓</span>' : ''}
+            ${checked ? '<span class="font-mono text-[10px] text-amber-400 shrink-0">✓</span>' : ''}
           </label>
         `;
       }).join('');
@@ -1963,7 +2068,7 @@
       const otherInputHtml = hasOtherChecked ? `
         <div class="pt-1.5 mt-1.5 border-t border-zinc-800/90 px-1">
           <label class="block text-[10px] font-mono text-amber-300 mb-1">Especificar "Otro":</label>
-          <input type="text" value="${escapeHtml(customVal || '')}" oninput="updateCustomOtherText('${groupKey}', this.value)" placeholder="Separados por coma..." class="w-full rounded-lg bg-[#0b0d12] border border-amber-500/60 px-2.5 py-1.5 text-xs text-zinc-100" />
+          <input type="text" value="${escapeHtml(customVal || '')}" oninput="updateCustomOtherText('${groupKey}', this.value)" placeholder="Separados por coma..." class="w-full min-w-0 rounded-lg bg-[#0b0d12] border border-amber-500/60 px-2.5 py-1.5 text-xs text-zinc-100" />
         </div>
       ` : '';
 
@@ -1971,8 +2076,8 @@
         <div class="space-y-0.5">${itemsHtml}</div>
         ${otherInputHtml}
         <div class="pt-1.5 mt-1.5 border-t border-zinc-800 flex items-center justify-between text-[10px] font-mono">
-          <span class="text-zinc-500">${(currentSelected || []).length ? `${currentSelected.length} selec.` : emptyLabel}</span>
-          <button type="button" onclick="toggleMultiSelectDropdown('${dropdownIds[groupKey]}')" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer">Listo</button>
+          <span class="text-zinc-500">${(currentSelected || []).length ? `${currentSelected.length}` : emptyLabel}</span>
+          <button type="button" onclick="toggleMultiSelectDropdown('${dropdownIds[groupKey]}')" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer">OK</button>
         </div>
       `;
     }
@@ -1981,9 +2086,9 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       el.innerHTML = (values || []).map((val) => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px]">
-          <span>${escapeHtml(val)}</span>
-          <button type="button" onclick="removeSelectedTag('${groupKey}', '${escapeHtml(val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer">×</button>
+        <span class="inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px]">
+          <span class="truncate">${escapeHtml(val)}</span>
+          <button type="button" onclick="removeSelectedTag('${groupKey}', '${escapeHtml(val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
         </span>
       `).join('');
     }
@@ -1999,22 +2104,22 @@
       const rProfileStyles = resolveSelectedValues(selectedProfileStyles, customProfileStyleText);
 
       const fStylesText = document.getElementById('filterStylesTriggerText');
-      if (fStylesText) fStylesText.textContent = rFilterStyles.length ? rFilterStyles.join(', ') : 'Todos los estilos';
+      if (fStylesText) fStylesText.textContent = rFilterStyles.length ? rFilterStyles.join(', ') : t('allStylesOption');
       const fInstText = document.getElementById('filterInstrumentsTriggerText');
-      if (fInstText) fInstText.textContent = rFilterInst.length ? rFilterInst.join(', ') : 'Todos los instr.';
+      if (fInstText) fInstText.textContent = rFilterInst.length ? rFilterInst.join(', ') : t('allInstrumentsOption');
       const fDaysText = document.getElementById('filterDaysTriggerText');
-      if (fDaysText) fDaysText.textContent = rFilterDays.length ? rFilterDays.map((d) => d.slice(0, 3)).join(', ') : 'Cualquier día';
+      if (fDaysText) fDaysText.textContent = rFilterDays.length ? rFilterDays.map((d) => d.slice(0, 3)).join(', ') : t('anyDayOption');
 
       const pInstText = document.getElementById('pubInstrumentsTriggerText');
-      if (pInstText) pInstText.textContent = rPubInst.length ? rPubInst.join(', ') : 'Selecciona uno o más instrumentos';
+      if (pInstText) pInstText.textContent = rPubInst.length ? rPubInst.join(', ') : t('filterInstrumentsLabel');
       const pStylesText = document.getElementById('pubStylesTriggerText');
-      if (pStylesText) pStylesText.textContent = rPubStyles.length ? rPubStyles.join(', ') : 'Selecciona uno o más estilos';
+      if (pStylesText) pStylesText.textContent = rPubStyles.length ? rPubStyles.join(', ') : t('filterStylesLabel');
       const nbStylesText = document.getElementById('newBandStylesTriggerText');
-      if (nbStylesText) nbStylesText.textContent = rNewBandStyles.length ? rNewBandStyles.join(', ') : 'Selecciona estilos';
+      if (nbStylesText) nbStylesText.textContent = rNewBandStyles.length ? rNewBandStyles.join(', ') : t('filterStylesLabel');
       const ebStylesText = document.getElementById('editBandStylesTriggerText');
-      if (ebStylesText) ebStylesText.textContent = rEditBandStyles.length ? rEditBandStyles.join(', ') : 'Selecciona estilos';
+      if (ebStylesText) ebStylesText.textContent = rEditBandStyles.length ? rEditBandStyles.join(', ') : t('filterStylesLabel');
       const prStylesText = document.getElementById('profileStylesTriggerText');
-      if (prStylesText) prStylesText.textContent = rProfileStyles.length ? rProfileStyles.join(', ') : 'Selecciona estilos';
+      if (prStylesText) prStylesText.textContent = rProfileStyles.length ? rProfileStyles.join(', ') : t('filterStylesLabel');
 
       const statusFilterVal = document.getElementById('filterAdStatusSelect')?.value || '';
       const levelFilterVal = document.getElementById('filterLevelSelect')?.value || '';
@@ -2036,31 +2141,31 @@
         ];
         chipsBar.innerHTML = combined.length
           ? combined.map((item) => `
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">
-                <span>${escapeHtml(item.val)}</span>
-                <button type="button" onclick="removeSelectedTag('${item.group}', '${escapeHtml(item.val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer">×</button>
+              <span class="inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">
+                <span class="truncate">${escapeHtml(item.val)}</span>
+                <button type="button" onclick="removeSelectedTag('${item.group}', '${escapeHtml(item.val).replace(/'/g, "\\'")}')" class="font-mono hover:text-white cursor-pointer shrink-0">×</button>
               </span>
             `).join('')
-          : `<span class="text-[10px] text-zinc-500">Sin etiquetas activas</span>`;
+          : `<span class="text-[10px] text-zinc-500">${t('allOption')}</span>`;
       }
 
       if (!skipDropdownHtmlRebuild) {
         const d1 = document.getElementById('filterStylesDropdown');
-        if (d1) d1.innerHTML = buildDropdownHtml('filterStyles', CATALOG_STYLES, selectedFilterStyles, 'Todos', customFilterStyleText);
+        if (d1) d1.innerHTML = buildDropdownHtml('filterStyles', CATALOG_STYLES, selectedFilterStyles, t('allOption'), customFilterStyleText);
         const d2 = document.getElementById('filterInstrumentsDropdown');
-        if (d2) d2.innerHTML = buildDropdownHtml('filterInstruments', CATALOG_INSTRUMENTS, selectedFilterInstruments, 'Todos', customFilterInstrumentText);
+        if (d2) d2.innerHTML = buildDropdownHtml('filterInstruments', CATALOG_INSTRUMENTS, selectedFilterInstruments, t('allOption'), customFilterInstrumentText);
         const dDays = document.getElementById('filterDaysDropdown');
-        if (dDays) dDays.innerHTML = buildDropdownHtml('filterDays', DAYS_OF_WEEK, selectedFilterDays, 'Todos', '', false);
+        if (dDays) dDays.innerHTML = buildDropdownHtml('filterDays', DAYS_OF_WEEK, selectedFilterDays, t('allOption'), '', false);
         const d3 = document.getElementById('pubInstrumentsDropdown');
-        if (d3) d3.innerHTML = buildDropdownHtml('publishInstruments', CATALOG_INSTRUMENTS, selectedPublishInstruments, 'Ninguno', customPublishInstrumentText);
+        if (d3) d3.innerHTML = buildDropdownHtml('publishInstruments', CATALOG_INSTRUMENTS, selectedPublishInstruments, '0', customPublishInstrumentText);
         const d4 = document.getElementById('pubStylesDropdown');
-        if (d4) d4.innerHTML = buildDropdownHtml('publishStyles', CATALOG_STYLES, selectedPublishStyles, 'Ninguno', customPublishStyleText);
+        if (d4) d4.innerHTML = buildDropdownHtml('publishStyles', CATALOG_STYLES, selectedPublishStyles, '0', customPublishStyleText);
         const d5 = document.getElementById('newBandStylesDropdown');
-        if (d5) d5.innerHTML = buildDropdownHtml('newBandStyles', CATALOG_STYLES, selectedNewBandStyles, 'Ninguno', customNewBandStyleText);
+        if (d5) d5.innerHTML = buildDropdownHtml('newBandStyles', CATALOG_STYLES, selectedNewBandStyles, '0', customNewBandStyleText);
         const d6 = document.getElementById('editBandStylesDropdown');
-        if (d6) d6.innerHTML = buildDropdownHtml('editBandStyles', CATALOG_STYLES, selectedEditBandStyles, 'Ninguno', customEditBandStyleText);
+        if (d6) d6.innerHTML = buildDropdownHtml('editBandStyles', CATALOG_STYLES, selectedEditBandStyles, '0', customEditBandStyleText);
         const d7 = document.getElementById('profileStylesDropdown');
-        if (d7) d7.innerHTML = buildDropdownHtml('profileStyles', CATALOG_STYLES, selectedProfileStyles, 'Ninguno', customProfileStyleText);
+        if (d7) d7.innerHTML = buildDropdownHtml('profileStyles', CATALOG_STYLES, selectedProfileStyles, '0', customProfileStyleText);
       }
 
       renderSelectedChips('pubInstrumentsChips', 'publishInstruments', rPubInst);
@@ -2134,16 +2239,14 @@
 
       const myBands = getUserBands();
       const bandOpts = myBands.map((b) => {
-        const roleLabel = b.ownerUid === firebaseUser?.uid ? 'Creada por ti' : 'Integrante';
+        const roleLabel = b.ownerUid === firebaseUser?.uid ? 'Admin' : t('tabBands');
         return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${escapeHtml(roleLabel)}) · ${escapeHtml(b.zone || '')}</option>`;
       });
-      bandOpts.push(`<option value="__FORMING__">Proyecto en formación (aún sin banda registrada)</option>`);
+      bandOpts.push(`<option value="__FORMING__">Proyecto en formación</option>`);
 
       sel.innerHTML = bandOpts.join('');
       if (helper) {
-        helper.textContent = myBands.length
-          ? 'Elige una de tus bandas o publica como proyecto en formación.'
-          : 'No tienes bandas registradas aún: puedes publicar como proyecto en formación.';
+        helper.textContent = myBands.length ? t('bandsTitle') : 'Proyecto en formación';
       }
     };
 
@@ -2159,7 +2262,7 @@
     };
 
     window.leaveBand = async function leaveBand(bandId) {
-      if (!requireAuthenticated('Abandonar banda')) return;
+      if (!requireAuthenticated(t('leaveBandBtn'))) return;
       const band = bands.find((b) => b.id === bandId);
       if (!band) return;
       if (!window.confirm(t('confirmLeaveBand'))) return;
@@ -2202,7 +2305,7 @@
         };
 
         await updateDoc(doc(db, 'bands', bandId), patch);
-        showAppNotice(`Has abandonado ${band.name}.`);
+        showAppNotice(`${band.name}`);
         if (selectedBandDetailId === bandId) {
           window.closeDedicatedBandView();
         }
@@ -2219,7 +2322,7 @@
 
       try {
         await deleteDoc(doc(db, 'bands', bandId));
-        showAppNotice(`Banda ${band.name} eliminada.`);
+        showAppNotice(`${band.name}`);
         window.closeDedicatedBandView();
       } catch (err) {
         showAppNotice(formatFirebaseError(err));
@@ -2253,7 +2356,7 @@
         }
 
         await updateDoc(doc(db, 'bands', bandId), patch);
-        showAppNotice('Integrante eliminado de la banda.');
+        showAppNotice('Integrante eliminado.');
       } catch (err) {
         showAppNotice(formatFirebaseError(err));
       }
@@ -2282,7 +2385,7 @@
           members: nextStrings.length ? nextStrings : band.members,
           updatedAt: serverTimestamp()
         });
-        showAppNotice(`Rol actualizado (${memberName || 'Músico'}: ${newInstrument}).`);
+        showAppNotice(`${memberName || 'Músico'}: ${newInstrument}`);
       } catch (err) {
         showAppNotice(formatFirebaseError(err));
       }
@@ -2300,7 +2403,7 @@
       const form = document.getElementById('editBandForm');
       if (!form) return;
       form.classList.remove('hidden');
-      document.getElementById('editBandFormTitle').textContent = `Editar banda · ${band.name}`;
+      document.getElementById('editBandFormTitle').textContent = `${band.name}`;
       document.getElementById('editBandName').value = band.name || '';
       document.getElementById('editBandStatus').value = band.status || 'ACTIVA';
       document.getElementById('editBandLevel').value = band.level || 'Intermedio';
@@ -2379,7 +2482,7 @@
         createdAt: serverTimestamp()
       });
 
-      showAppNotice(`Invitación enviada a ${targetLabel} para ${band.name} (${instrumentVal}).`);
+      showAppNotice(`${targetLabel} · ${band.name} (${instrumentVal})`);
     }
 
     window.sendBandMemberInvitation = async function sendBandMemberInvitation(bandId) {
@@ -2393,7 +2496,7 @@
       const instrumentVal = instSelect?.value || 'Guitarra eléctrica';
 
       if (!rawCode) {
-        return showAppNotice('Introduce el ID único del músico (ej. MM-1234-5678).');
+        return showAppNotice('MM-0000-0000');
       }
 
       try {
@@ -2408,7 +2511,7 @@
         }
 
         if (!matchedUserDoc) {
-          return showAppNotice('No existe ningún usuario con ese ID único.');
+          return showAppNotice('ID no encontrado.');
         }
 
         const targetData = matchedUserDoc.data() || {};
@@ -2430,7 +2533,7 @@
       const bandId = document.getElementById('threadInviteBandSelect')?.value || '';
       const instVal = document.getElementById('threadInviteInstSelect')?.value || 'Guitarra eléctrica';
       const band = bands.find((b) => b.id === bandId);
-      if (!band) return showAppNotice('Selecciona una banda.');
+      if (!band) return;
 
       try {
         await inviteSpecificUidToBand(band, currentPeerProfile.uid, currentPeerProfile.name, instVal);
@@ -2461,13 +2564,13 @@
             status: 'accepted',
             respondedAt: serverTimestamp()
           });
-          showAppNotice(`Te has unido a ${inv.bandName} como ${roleInst}.`);
+          showAppNotice(`${inv.bandName} (${roleInst})`);
         } else {
           await updateDoc(doc(db, 'bandInvitations', invId), {
             status: 'rejected',
             respondedAt: serverTimestamp()
           });
-          showAppNotice(`Invitación a ${inv.bandName} rechazada.`);
+          showAppNotice(`${inv.bandName}`);
         }
       } catch (err) {
         showAppNotice(formatFirebaseError(err));
@@ -2493,11 +2596,11 @@
 
       card.classList.remove('hidden');
       list.innerHTML = pendingInvitations.map((inv) => `
-        <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2">
-          <div>
-            <p class="font-display font-bold text-zinc-100">${escapeHtml(inv.bandName)}</p>
-            <p class="text-[11px] text-zinc-300">
-              ${escapeHtml(inv.invitedByName || 'Un integrante')} te invita como <span class="text-amber-400 font-semibold">${escapeHtml(inv.instrument || 'Músico')}</span>.
+        <div class="rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 space-y-2 min-w-0">
+          <div class="min-w-0">
+            <p class="font-display font-bold text-zinc-100 truncate">${escapeHtml(inv.bandName)}</p>
+            <p class="text-[11px] text-zinc-300 break-words">
+              ${escapeHtml(inv.invitedByName || '')} · <span class="text-amber-400 font-semibold">${escapeHtml(inv.instrument || 'Músico')}</span>
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -2506,14 +2609,14 @@
               onclick="respondBandInvitation('${escapeHtml(inv.id)}', true)"
               class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-[11px] cursor-pointer"
             >
-              Aceptar
+              ✓
             </button>
             <button
               type="button"
               onclick="respondBandInvitation('${escapeHtml(inv.id)}', false)"
               class="flex-1 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-950/60 text-rose-300 border border-zinc-700 font-semibold text-[11px] cursor-pointer"
             >
-              Rechazar
+              ×
             </button>
           </div>
         </div>
@@ -2530,20 +2633,20 @@
       ].filter((x) => Boolean(x.url));
 
       if (!items.length) {
-        return `<p class="text-[11px] text-zinc-500">Sin enlaces musicales añadidos.</p>`;
+        return `<p class="text-[11px] text-zinc-500">—</p>`;
       }
 
       return `
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2 min-w-0">
           ${items.map((item) => `
             <a
               href="${escapeHtml(item.url)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0d12] hover:bg-zinc-800 border border-zinc-700/90 text-amber-300 text-xs font-medium"
+              class="min-w-0 flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0d12] hover:bg-zinc-800 border border-zinc-700/90 text-amber-300 text-xs font-medium"
             >
-              <span>${escapeHtml(item.label)}</span>
-              <span class="font-mono text-[10px]">↗</span>
+              <span class="truncate">${escapeHtml(item.label)}</span>
+              <span class="font-mono text-[10px] shrink-0">↗</span>
             </a>
           `).join('')}
         </div>
@@ -2603,7 +2706,7 @@
         uid: peerInfo.uid,
         name: peerInfo.name,
         alias: '',
-        instrument: 'No especificado',
+        instrument: '',
         zone: '',
         stylesList: [],
         styles: '',
@@ -2629,7 +2732,7 @@
               uid: peerInfo.uid,
               name: displayName || peerInfo.name,
               alias: data.alias || '',
-              instrument: data.instrument || 'No especificado',
+              instrument: data.instrument || '',
               zone: data.zone || '',
               stylesList: parsedStyles,
               styles: parsedStyles.join(' · '),
@@ -2664,49 +2767,45 @@
       }
 
       const p = currentPeerProfile;
-      const stylesText = p.stylesList && p.stylesList.length ? p.stylesList.join(' · ') : (p.styles || 'No indicados');
+      const stylesText = p.stylesList && p.stylesList.length ? p.stylesList.join(' · ') : (p.styles || '—');
       const peerBands = getBandsForUser(p.uid, p.name);
 
       card.classList.remove('hidden');
       card.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-start justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
             <div class="w-12 h-12 rounded-2xl bg-[#0b0d12] border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0">
               ${renderUserAvatarContent(p, 'text-xs')}
             </div>
-            <div class="min-w-0">
-              <span class="font-mono text-[10px] uppercase text-amber-400 block">Perfil del músico · Solo lectura</span>
+            <div class="min-w-0 flex-1">
               <h2 class="font-display text-sm font-bold text-zinc-100 truncate">${escapeHtml(p.name)}</h2>
               <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(p.instrument)}${p.zone ? ` · ${escapeHtml(p.zone)}` : ''}</p>
             </div>
           </div>
-          <button type="button" onclick="closePeerReadOnlyProfile()" class="font-mono text-[11px] text-zinc-400 hover:text-white px-1.5 py-0.5 cursor-pointer">
-            Cerrar [x]
+          <button type="button" onclick="closePeerReadOnlyProfile()" class="font-mono text-[11px] text-zinc-400 hover:text-white px-1.5 py-0.5 cursor-pointer shrink-0">
+            [x]
           </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-1.5 rounded-xl bg-[#0b0d12] border border-zinc-800 p-2.5 text-[11px]">
-          <div><span class="text-zinc-500">Estilos: </span><span class="text-zinc-200">${escapeHtml(stylesText)}</span></div>
-          <div><span class="text-zinc-500">Influencias: </span><span class="text-amber-300/90">${escapeHtml(p.influences || 'No indicadas')}</span></div>
-          <div><span class="text-zinc-500">Disponibilidad y equipo: </span><span class="text-zinc-200">${escapeHtml(p.bio || 'Sin información adicional')}</span></div>
+        <div class="grid grid-cols-1 gap-1.5 rounded-xl bg-[#0b0d12] border border-zinc-800 p-2.5 text-[11px] min-w-0">
+          <div class="break-words"><span class="text-zinc-500">${escapeHtml(t('filterStylesLabel'))}: </span><span class="text-zinc-200">${escapeHtml(stylesText)}</span></div>
+          <div class="break-words"><span class="text-zinc-500">Influencias: </span><span class="text-amber-300/90">${escapeHtml(p.influences || '—')}</span></div>
+          <div class="break-words"><span class="text-zinc-500">Bio / Equipo: </span><span class="text-zinc-200">${escapeHtml(p.bio || '—')}</span></div>
         </div>
 
-        <div class="space-y-1">
-          <span class="font-mono text-[10px] text-zinc-400 block">Bandas donde toca (${peerBands.length})</span>
-          ${peerBands.length ? `
-            <div class="flex flex-wrap gap-1.5">
-              ${peerBands.map((b) => `
-                <button
-                  type="button"
-                  onclick="openBandProfile('${escapeHtml(b.id)}')"
-                  class="px-2.5 py-1 rounded-lg bg-[#0b0d12] hover:bg-[#11141d] border border-zinc-800 hover:border-amber-500/50 text-zinc-100 text-[11px] font-medium cursor-pointer"
-                >
-                  ${escapeHtml(b.name)} →
-                </button>
-              `).join('')}
-            </div>
-          ` : `<p class="text-[11px] text-zinc-500">No figura en ninguna banda registrada.</p>`}
-        </div>
+        ${peerBands.length ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${peerBands.map((b) => `
+              <button
+                type="button"
+                onclick="openBandProfile('${escapeHtml(b.id)}')"
+                class="px-2.5 py-1 rounded-lg bg-[#0b0d12] hover:bg-[#11141d] border border-zinc-800 hover:border-amber-500/50 text-zinc-100 text-[11px] font-medium cursor-pointer"
+              >
+                ${escapeHtml(b.name)} →
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
       `;
     }
 
@@ -2728,20 +2827,18 @@
     };
 
     window.startOrOpenPrivateChatFromAd = async function startOrOpenPrivateChatFromAd(adId) {
-      if (!requireAuthenticated('Contactar por chat')) return;
+      if (!requireAuthenticated('Chat')) return;
       const ad = ads.find((item) => item.id === adId);
-      if (!ad) return showAppNotice('No se encontró el anuncio.');
+      if (!ad) return;
 
       const ownerUid = ad.authorUid || ad.ownerUid || '';
-      if (!ownerUid) {
-        return showAppNotice('Este anuncio antiguo no tiene usuario vinculado para chat interno.');
-      }
+      if (!ownerUid) return;
       if (ownerUid === firebaseUser.uid) {
         window.switchTab('messages');
-        return showAppNotice('Este anuncio es tuyo. Aquí verás cuando alguien te escriba.');
+        return;
       }
       if (ad.status === 'filled' || ad.status === 'paused') {
-        return showAppNotice(`Este anuncio figura como "${getAdStatusMeta(ad.status).label}".`);
+        return showAppNotice(`${getAdStatusMeta(ad.status).label}`);
       }
 
       const convId = `${ad.id}_${firebaseUser.uid}`;
@@ -2769,7 +2866,7 @@
     };
 
     window.openPrivateThread = async function openPrivateThread(convId) {
-      if (!requireAuthenticated('Abrir chat')) return;
+      if (!requireAuthenticated('Chat')) return;
       activeConversationId = convId;
       isPeerProfileOpen = false;
       renderPeerReadOnlyProfileCard();
@@ -2796,7 +2893,7 @@
         const peerInfo = getPeerInfoFromConversation(conv);
         document.getElementById('threadPeerName').textContent = peerInfo.name;
         const adLinkBtn = document.getElementById('threadAdLinkBtn');
-        if (adLinkBtn) adLinkBtn.textContent = `Ver anuncio: ${conv.adTitle || 'Anuncio'} →`;
+        if (adLinkBtn) adLinkBtn.textContent = `${conv.adTitle || 'Anuncio'} →`;
         await loadPeerProfile(conv);
 
         if (Array.isArray(conv.unreadBy) && conv.unreadBy.includes(firebaseUser.uid)) {
@@ -2836,15 +2933,15 @@
       if (!box || !firebaseUser) return;
 
       if (!activeThreadMessages.length) {
-        box.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Empieza la conversación privada sobre este anuncio.</div>`;
+        box.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">${escapeHtml(t('tabMessages'))} · 1:1</div>`;
         return;
       }
 
       box.innerHTML = activeThreadMessages.map((m) => {
         const isMine = m.senderUid === firebaseUser.uid;
         return `
-          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[82%] rounded-2xl px-3 py-2 text-xs ${isMine ? 'bg-amber-500 text-zinc-950 font-medium rounded-br-sm' : 'bg-[#161922] text-zinc-100 border border-zinc-800 rounded-bl-sm'}">
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'} min-w-0">
+            <div class="max-w-[82%] min-w-0 rounded-2xl px-3 py-2 text-xs ${isMine ? 'bg-amber-500 text-zinc-950 font-medium rounded-br-sm' : 'bg-[#161922] text-zinc-100 border border-zinc-800 rounded-bl-sm'}">
               <p class="leading-relaxed break-words">${escapeHtml(m.text)}</p>
               <span class="block text-[9px] font-mono mt-1 ${isMine ? 'text-zinc-900/80 text-right' : 'text-zinc-500'}">
                 ${escapeHtml(formatRelativeTime(m.createdAt))}
@@ -2882,7 +2979,7 @@
 
       if (!listEl) return;
       if (!sorted.length) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">Aún no tienes chats privados. Entra en un anuncio y pulsa "Contactar por chat".</div>`;
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">0</div>`;
         return;
       }
 
@@ -2891,20 +2988,20 @@
         const isUnread = Array.isArray(c.unreadBy) && c.unreadBy.includes(firebaseUser.uid);
 
         return `
-          <div onclick="openPrivateThread('${escapeHtml(c.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer flex items-center justify-between gap-3">
-            <div class="min-w-0 space-y-0.5">
-              <div class="flex items-center gap-2">
+          <div onclick="openPrivateThread('${escapeHtml(c.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer flex items-center justify-between gap-3 min-w-0">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-2 min-w-0">
                 ${isUnread ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' : ''}
                 <p class="text-xs font-bold ${isUnread ? 'text-white' : 'text-zinc-200'} truncate">${escapeHtml(peerInfo.name)}</p>
               </div>
               <p class="text-[11px] text-amber-400/90 truncate">${escapeHtml(c.adTitle || 'Anuncio')}</p>
               <p class="text-xs ${isUnread ? 'text-zinc-200 font-medium' : 'text-zinc-400'} truncate">
-                ${escapeHtml(c.lastMessage || 'Conversación iniciada')}
+                ${escapeHtml(c.lastMessage || '')}
               </p>
             </div>
             <div class="text-right shrink-0 space-y-1">
               <span class="block font-mono text-[10px] text-zinc-500">${escapeHtml(formatRelativeTime(c.updatedAt))}</span>
-              ${isUnread ? '<span class="inline-block font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold">NUEVO</span>' : ''}
+              ${isUnread ? '<span class="inline-block font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold">●</span>' : ''}
             </div>
           </div>
         `;
@@ -2917,22 +3014,22 @@
       const statusPill = document.getElementById('accountStatusPill');
 
       if (isGuestSession || !firebaseUser) {
-        if (uidLabel) uidLabel.textContent = 'Modo invitado';
+        if (uidLabel) uidLabel.textContent = t('guestAccessBtn');
         if (codeLabel) codeLabel.textContent = '—';
-        if (statusPill) statusPill.textContent = 'INVITADO';
+        if (statusPill) statusPill.textContent = t('guestAccessBtn').toUpperCase();
         const shortcutLabel = document.getElementById('headerAccountShortcutLabel');
-        if (shortcutLabel) shortcutLabel.textContent = 'Invitado';
+        if (shortcutLabel) shortcutLabel.textContent = t('guestAccessBtn');
         return;
       }
 
-      if (statusPill) statusPill.textContent = 'CONECTADO';
+      if (statusPill) statusPill.textContent = 'LIVE';
       const codeValue = activeUser.memberCode || buildUniqueMemberCode(firebaseUser.uid);
       if (uidLabel) uidLabel.textContent = `UID: ${firebaseUser.uid.slice(0, 12)}...`;
       if (codeLabel) codeLabel.textContent = codeValue;
 
       const stylesSummary = (activeUser.stylesList && activeUser.stylesList.length)
         ? activeUser.stylesList.join(' · ')
-        : (activeUser.styles || 'Sin estilos');
+        : (activeUser.styles || '—');
 
       const nameEl = document.getElementById('accountDisplayName');
       const metaEl = document.getElementById('accountDisplayMeta');
@@ -2945,12 +3042,12 @@
       if (nameEl) nameEl.textContent = `${activeUser.name} · ${activeUser.alias}`;
       if (metaEl) {
         const bioPart = activeUser.bio ? ` · ${activeUser.bio}` : '';
-        metaEl.textContent = `${activeUser.instrument} · ${activeUser.zone} · ${stylesSummary}${bioPart}`;
+        metaEl.textContent = `${activeUser.instrument}${activeUser.zone ? ` · ${activeUser.zone}` : ''} · ${stylesSummary}${bioPart}`;
       }
       if (infEl) {
-        infEl.textContent = activeUser.influences ? `Influencias: ${activeUser.influences}` : 'Influencias: sin especificar';
+        infEl.textContent = activeUser.influences ? `${activeUser.influences}` : '';
       }
-      if (shortcutLabel) shortcutLabel.textContent = activeUser.alias || activeUser.name || 'Cuenta';
+      if (shortcutLabel) shortcutLabel.textContent = activeUser.alias || activeUser.name || t('tabAccount');
       if (shortcutAvatar) shortcutAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-[9px]');
       if (profileAvatar) profileAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-sm');
       if (editAvatar) editAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-xs');
@@ -2965,24 +3062,24 @@
       const myBandsBox = document.getElementById('myBandsList');
       if (myBandsBox) {
         myBandsBox.innerHTML = myBands.length ? myBands.map((b) => `
-          <div class="p-3 flex items-center justify-between gap-2 hover:bg-[#141822]">
-            <div class="min-w-0">
+          <div class="p-3 flex items-center justify-between gap-2 hover:bg-[#141822] min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="font-display font-bold text-zinc-100 truncate">${escapeHtml(b.name)}</p>
-              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(Array.isArray(b.styles) ? b.styles.join(' · ') : (b.style || ''))} · ${escapeHtml(b.zone)}</p>
+              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(Array.isArray(b.styles) ? b.styles.join(' · ') : (b.style || ''))}${b.zone ? ` · ${escapeHtml(b.zone)}` : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="startEditBand('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer">
-                Editar
+                ✎
               </button>
               <button type="button" onclick="openBandProfile('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-semibold cursor-pointer">
-                Ficha
+                →
               </button>
               <button type="button" onclick="leaveBand('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-[11px] font-semibold cursor-pointer">
                 ${escapeHtml(t('leaveBandBtn'))}
               </button>
             </div>
           </div>
-        `).join('') : `<div class="p-3 text-zinc-500 text-center">Aún no figuras en ninguna banda. Puedes crear una en la pestaña Bandas.</div>`;
+        `).join('') : `<div class="p-3 text-zinc-500 text-center">0</div>`;
       }
 
       const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
@@ -2998,7 +3095,7 @@
     }
 
     window.clearAccountPhoto = function clearAccountPhoto() {
-      if (!requireAuthenticated('Quitar foto')) return;
+      if (!requireAuthenticated(t('clearPhotoBtn'))) return;
       activeUser.photoUrl = '';
       const f = document.getElementById('editPhotoFileInput');
       if (f) f.value = '';
@@ -3054,11 +3151,11 @@
 
       if (countEl) {
         const labelCat = activeAdCategory ? ` · ${activeAdCategory}` : '';
-        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'anuncio' : 'anuncios'}${labelCat}`;
+        countEl.textContent = `${filtered.length}${labelCat}`;
       }
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">No hay anuncios que coincidan con el filtro.</div>`;
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">0</div>`;
         return;
       }
 
@@ -3076,15 +3173,15 @@
         const ownerUid = ad.authorUid || ad.ownerUid || '';
         const isOwnAd = firebaseUser && !isGuestSession && ownerUid === firebaseUser.uid;
         const bandBadge = ad.bandName
-          ? `<button type="button" onclick="event.stopPropagation(); ${ad.bandId ? `openBandProfile('${escapeHtml(ad.bandId)}')` : ''}" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/90 text-amber-300 hover:text-amber-200 truncate cursor-pointer">🎸 ${escapeHtml(ad.bandName)}</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); ${ad.bandId ? `openBandProfile('${escapeHtml(ad.bandId)}')` : ''}" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/90 text-amber-300 hover:text-amber-200 truncate max-w-[140px] cursor-pointer">🎸 ${escapeHtml(ad.bandName)}</button>`
           : '';
 
         const rehearsalInfo = formatRehearsalSummary(ad);
-        const levelBadge = ad.level ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-300">${escapeHtml(ad.level)}</span>` : '';
+        const levelBadge = ad.level ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-300 truncate max-w-[130px]">${escapeHtml(ad.level)}</span>` : '';
 
         return `
-          <article onclick="toggleExpandAd('${escapeHtml(ad.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer space-y-1.5 ${stMeta.key !== 'open' ? 'opacity-80' : ''}">
-            <div class="flex items-center justify-between gap-2">
+          <article onclick="toggleExpandAd('${escapeHtml(ad.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer space-y-1.5 min-w-0 ${stMeta.key !== 'open' ? 'opacity-80' : ''}">
+            <div class="flex items-center justify-between gap-2 min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 <span class="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded border shrink-0 ${badgeClass}">
                   ${escapeHtml(displayType)}
@@ -3097,44 +3194,44 @@
               </div>
               <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(formatRelativeTime(ad.createdAt))}</span>
             </div>
-            <h2 class="text-sm font-semibold text-zinc-100 leading-snug">${escapeHtml(ad.title)}</h2>
-            <p class="text-[11px] font-mono text-amber-300/90 truncate">Ensayo: ${escapeHtml(rehearsalInfo)}</p>
-            <p class="text-xs text-zinc-400 ${isExpanded ? '' : 'line-clamp-1'}">${escapeHtml(ad.desc)}</p>
-            <div class="pt-1 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+            <h2 class="text-sm font-semibold text-zinc-100 leading-snug break-words">${escapeHtml(ad.title)}</h2>
+            <p class="text-[11px] font-mono text-amber-300/90 truncate">${escapeHtml(rehearsalInfo)}</p>
+            <p class="text-xs text-zinc-400 break-words ${isExpanded ? '' : 'line-clamp-1'}">${escapeHtml(ad.desc)}</p>
+            <div class="pt-1 flex items-center justify-between gap-2 text-[11px] text-zinc-400 min-w-0">
               <span class="font-medium text-zinc-300 truncate">${escapeHtml(ad.author)}</span>
-              <span class="font-mono text-[10px] text-zinc-400 shrink-0">${escapeHtml(ad.instrument)} · ${escapeHtml(ad.zone)}</span>
+              <span class="font-mono text-[10px] text-zinc-400 truncate max-w-[55%] text-right">${escapeHtml(ad.instrument)}${ad.zone ? ` · ${escapeHtml(ad.zone)}` : ''}</span>
             </div>
             ${isExpanded ? `
-              <div class="pt-2.5 space-y-2 border-t border-zinc-800/80" onclick="event.stopPropagation()">
-                <div class="flex items-center justify-between gap-2">
+              <div class="pt-2.5 space-y-2 border-t border-zinc-800/80 min-w-0" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between gap-2 min-w-0">
                   <span class="font-mono text-[10px] text-zinc-400 truncate">${escapeHtml(adStyles.join(' · '))}</span>
-                  ${ad.bandId ? `<button type="button" onclick="openBandProfile('${escapeHtml(ad.bandId)}')" class="text-[10px] font-mono text-amber-400 hover:underline shrink-0 cursor-pointer">Ver ficha de banda →</button>` : ''}
+                  ${ad.bandId ? `<button type="button" onclick="openBandProfile('${escapeHtml(ad.bandId)}')" class="text-[10px] font-mono text-amber-400 hover:underline shrink-0 cursor-pointer">${escapeHtml(t('tabBands'))} →</button>` : ''}
                 </div>
 
                 ${isOwnAd ? `
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
                     <select
                       onchange="updateAdStatusQuick('${escapeHtml(ad.id)}', this.value)"
-                      class="rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] font-mono text-zinc-200 cursor-pointer"
+                      class="min-w-0 rounded-lg bg-[#0b0d12] border border-zinc-700 px-2 py-1 text-[11px] font-mono text-zinc-200 cursor-pointer"
                     >
-                      <option value="open" ${stMeta.key === 'open' ? 'selected' : ''}>Estado: ${escapeHtml(t('statusOpen'))}</option>
-                      <option value="paused" ${stMeta.key === 'paused' ? 'selected' : ''}>Estado: ${escapeHtml(t('statusPaused'))}</option>
-                      <option value="filled" ${stMeta.key === 'filled' ? 'selected' : ''}>Estado: ${escapeHtml(t('statusFilled'))}</option>
+                      <option value="open" ${stMeta.key === 'open' ? 'selected' : ''}>${escapeHtml(t('statusOpen'))}</option>
+                      <option value="paused" ${stMeta.key === 'paused' ? 'selected' : ''}>${escapeHtml(t('statusPaused'))}</option>
+                      <option value="filled" ${stMeta.key === 'filled' ? 'selected' : ''}>${escapeHtml(t('statusFilled'))}</option>
                     </select>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onclick="startEditAd('${escapeHtml(ad.id)}')"
                         class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700 text-[11px] font-semibold cursor-pointer"
                       >
-                        Editar
+                        ✎
                       </button>
                       <button
                         type="button"
                         onclick="deleteOwnAd('${escapeHtml(ad.id)}')"
                         class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-[11px] font-semibold cursor-pointer"
                       >
-                        Borrar
+                        ×
                       </button>
                     </div>
                   </div>
@@ -3146,7 +3243,7 @@
                       ${stMeta.key !== 'open' ? 'disabled' : ''}
                       class="px-3.5 py-1.5 rounded-lg ${stMeta.key === 'open' ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer' : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'} text-[11px] font-bold"
                     >
-                      ${stMeta.key === 'open' ? 'Contactar por chat' : `Anuncio ${stMeta.label.toLowerCase()}`}
+                      ${stMeta.key === 'open' ? escapeHtml(t('tabMessages')) : escapeHtml(stMeta.label)}
                     </button>
                   </div>
                 `}
@@ -3169,7 +3266,7 @@
 
       const band = bands.find((b) => b.id === selectedBandDetailId);
       if (!band) {
-        container.innerHTML = `<div class="p-6 rounded-2xl bg-[#111318] border border-zinc-800 text-center text-xs text-zinc-400">No se ha encontrado esta banda.</div>`;
+        container.innerHTML = `<div class="p-6 rounded-2xl bg-[#111318] border border-zinc-800 text-center text-xs text-zinc-400">—</div>`;
         if (topActions) topActions.innerHTML = '';
         return;
       }
@@ -3180,13 +3277,13 @@
       if (topActions) {
         topActions.innerHTML = canManage ? `
           <button type="button" onclick="startEditBand('${escapeHtml(band.id)}')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-semibold cursor-pointer">
-            Editar
+            ✎
           </button>
           <button type="button" onclick="leaveBand('${escapeHtml(band.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-xs font-semibold cursor-pointer">
             ${escapeHtml(t('leaveBandBtn'))}
           </button>
           <button type="button" onclick="deleteBandCompletely('${escapeHtml(band.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-semibold cursor-pointer">
-            Borrar
+            ×
           </button>
         ` : '';
       }
@@ -3211,52 +3308,51 @@
         : 'bg-zinc-800 text-zinc-300 border-zinc-700';
 
       container.innerHTML = `
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 overflow-hidden shadow-xl">
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 overflow-hidden shadow-xl min-w-0">
           <div class="h-32 bg-gradient-to-r from-[#171b26] via-[#1f1912] to-[#13161f] relative flex items-center justify-center overflow-hidden border-b border-zinc-800">
             ${band.photoUrl
               ? `<img src="${escapeHtml(band.photoUrl)}" alt="${escapeHtml(band.name)}" class="w-full h-full object-cover" />`
-              : `<span class="font-display text-3xl font-bold tracking-widest text-amber-500/30">${escapeHtml(band.name)}</span>`
+              : `<span class="font-display text-3xl font-bold tracking-widest text-amber-500/30 px-4 truncate">${escapeHtml(band.name)}</span>`
             }
             <span class="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg border backdrop-blur-md ${stClass}">
               ${escapeHtml(band.status || 'ACTIVA')}
             </span>
           </div>
 
-          <div class="p-4 space-y-3">
-            <div>
-              <h1 class="font-display text-xl font-bold text-zinc-100">${escapeHtml(band.name)}</h1>
-              <p class="text-xs text-amber-400 font-medium mt-0.5">${escapeHtml(bStyles.join(' · '))}${band.level ? ` · ${escapeHtml(band.level)}` : ''}</p>
+          <div class="p-4 space-y-3 min-w-0">
+            <div class="min-w-0">
+              <h1 class="font-display text-xl font-bold text-zinc-100 break-words">${escapeHtml(band.name)}</h1>
+              <p class="text-xs text-amber-400 font-medium mt-0.5 break-words">${escapeHtml(bStyles.join(' · '))}${band.level ? ` · ${escapeHtml(band.level)}` : ''}</p>
             </div>
 
-            <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(band.tagline || 'Sin descripción.')}</p>
+            <p class="text-xs text-zinc-300 leading-relaxed break-words">${escapeHtml(band.tagline || '')}</p>
 
-            <div class="grid grid-cols-1 gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 text-xs">
-              <div><span class="text-zinc-500 font-mono text-[10px] uppercase block">Ciudad / Zona</span><span class="text-zinc-200">${escapeHtml(band.zone || 'No especificada')}</span></div>
-              <div><span class="text-zinc-500 font-mono text-[10px] uppercase block">Influencias</span><span class="text-amber-300/90">${escapeHtml(band.influences || 'No indicadas')}</span></div>
-              <div><span class="text-zinc-500 font-mono text-[10px] uppercase block">Días, horario y ensayo</span><span class="text-zinc-200">${escapeHtml(formatRehearsalSummary(band))}${band.schedule ? ` · ${escapeHtml(band.schedule)}` : ''}</span></div>
+            <div class="grid grid-cols-1 gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 text-xs min-w-0">
+              <div class="break-words"><span class="text-zinc-500 font-mono text-[10px] uppercase block">${escapeHtml(t('filterCityLabel'))}</span><span class="text-zinc-200">${escapeHtml(band.zone || '—')}</span></div>
+              <div class="break-words"><span class="text-zinc-500 font-mono text-[10px] uppercase block">Influencias</span><span class="text-amber-300/90">${escapeHtml(band.influences || '—')}</span></div>
+              <div class="break-words"><span class="text-zinc-500 font-mono text-[10px] uppercase block">${escapeHtml(t('filterDaysLabel'))}</span><span class="text-zinc-200">${escapeHtml(formatRehearsalSummary(band))}${band.schedule ? ` · ${escapeHtml(band.schedule)}` : ''}</span></div>
             </div>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs">
-          <h2 class="font-display text-sm font-bold text-zinc-100">Redes y música</h2>
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs min-w-0">
           ${renderBandSocialLinksHtml(band.links)}
         </div>
 
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs">
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-3 text-xs min-w-0">
           <div class="flex items-center justify-between">
-            <h2 class="font-display text-sm font-bold text-zinc-100">Integrantes (${detailedList.length})</h2>
+            <h2 class="font-display text-sm font-bold text-zinc-100">${escapeHtml(t('tabBands'))} (${detailedList.length})</h2>
           </div>
 
-          <div class="divide-y divide-zinc-800/80 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden">
+          <div class="divide-y divide-zinc-800/80 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden min-w-0">
             ${detailedList.length ? detailedList.map((m) => {
               const isThisOwner = m.uid && m.uid === band.ownerUid;
               const canEditThisMember = canManage && m.uid;
               const canRemoveThisMember = canManage && m.uid !== firebaseUser?.uid;
 
               return `
-                <div class="p-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
+                <div class="p-2.5 flex items-center justify-between gap-2 min-w-0">
+                  <div class="min-w-0 flex-1">
                     <p class="font-semibold text-zinc-100 truncate">
                       ${escapeHtml(m.name)}
                       ${isThisOwner ? '<span class="ml-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">ADMIN</span>' : ''}
@@ -3264,12 +3360,12 @@
                     ${canEditThisMember ? `
                       <select
                         onchange="updateBandMemberRole('${escapeHtml(band.id)}', '${escapeHtml(m.uid)}', this.value)"
-                        class="mt-1 rounded bg-[#141720] border border-zinc-700 px-2 py-0.5 text-[11px] text-amber-300 cursor-pointer"
+                        class="mt-1 max-w-full rounded bg-[#141720] border border-zinc-700 px-2 py-0.5 text-[11px] text-amber-300 cursor-pointer"
                       >
                         ${CATALOG_INSTRUMENTS.map((inst) => `<option value="${escapeHtml(inst)}" ${inst.toLowerCase() === String(m.instrument || '').toLowerCase() ? 'selected' : ''}>${escapeHtml(inst)}</option>`).join('')}
                       </select>
                     ` : `
-                      <p class="text-[11px] text-zinc-400">${escapeHtml(m.instrument || 'Músico')}</p>
+                      <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.instrument || 'Músico')}</p>
                     `}
                   </div>
                   ${canRemoveThisMember ? `
@@ -3278,27 +3374,27 @@
                       onclick="removeBandMember('${escapeHtml(band.id)}', '${escapeHtml(m.uid)}', '${escapeHtml(m.rawLabel || '')}')"
                       class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-[10px] font-mono cursor-pointer shrink-0"
                     >
-                      Quitar
+                      ×
                     </button>
                   ` : ''}
                 </div>
               `;
-            }).join('') : `<div class="p-3 text-zinc-500 text-center">Sin integrantes detallados.</div>`}
+            }).join('') : `<div class="p-3 text-zinc-500 text-center">—</div>`}
           </div>
 
           ${canManage ? `
-            <div class="pt-2 border-t border-zinc-800/80 space-y-2">
-              <span class="block font-mono text-[10px] uppercase text-amber-400">Invitar músico por su ID único</span>
+            <div class="pt-2 border-t border-zinc-800/80 space-y-2 min-w-0">
+              <span class="block font-mono text-[10px] uppercase text-amber-400 truncate">${escapeHtml(t('myUniqueCodeLabel'))}</span>
               <input
                 id="inviteMemberCode_${escapeHtml(band.id)}"
                 type="text"
-                placeholder="ID único del músico (ej. MM-1234-5678)"
-                class="w-full rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 font-mono text-xs text-zinc-100 uppercase"
+                placeholder="MM-0000-0000"
+                class="w-full min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-3 py-2 font-mono text-xs text-zinc-100 uppercase"
               />
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <select
                   id="inviteMemberInst_${escapeHtml(band.id)}"
-                  class="flex-1 rounded-xl bg-[#0b0d12] border border-zinc-800 px-2.5 py-2 text-xs text-zinc-100"
+                  class="flex-1 min-w-0 rounded-xl bg-[#0b0d12] border border-zinc-800 px-2.5 py-2 text-xs text-zinc-100"
                 >
                   ${CATALOG_INSTRUMENTS.map((inst) => `<option value="${escapeHtml(inst)}">${escapeHtml(inst)}</option>`).join('')}
                 </select>
@@ -3307,23 +3403,23 @@
                   onclick="sendBandMemberInvitation('${escapeHtml(band.id)}')"
                   class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs cursor-pointer shrink-0"
                 >
-                  Invitar
+                  +
                 </button>
               </div>
             </div>
           ` : ''}
         </div>
 
-        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs">
-          <h2 class="font-display text-sm font-bold text-zinc-100">Anuncios de la banda (${relatedAds.length})</h2>
+        <div class="rounded-2xl bg-[#111318] border border-zinc-800/90 p-4 space-y-2.5 text-xs min-w-0">
+          <h2 class="font-display text-sm font-bold text-zinc-100">${escapeHtml(t('accountAdsCountLabel'))} (${relatedAds.length})</h2>
           ${relatedAds.length ? relatedAds.map((a) => {
             const stMeta = getAdStatusMeta(a.status);
             return `
-              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 p-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 mb-0.5">
-                    <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
-                    <span class="font-mono text-[10px] text-zinc-400">${escapeHtml(a.instrument)}</span>
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-[#0b0d12] border border-zinc-800 p-3 min-w-0">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 mb-0.5 min-w-0">
+                    <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border shrink-0 ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
+                    <span class="font-mono text-[10px] text-zinc-400 truncate">${escapeHtml(a.instrument)}</span>
                   </div>
                   <p class="font-semibold text-zinc-100 truncate">${escapeHtml(a.title)}</p>
                 </div>
@@ -3332,11 +3428,11 @@
                   onclick="startOrOpenPrivateChatFromAd('${escapeHtml(a.id)}')"
                   class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] shrink-0 cursor-pointer"
                 >
-                  Chat →
+                  →
                 </button>
               </div>
             `;
-          }).join('') : `<p class="text-zinc-500 text-xs">Esta banda no tiene anuncios publicados ahora mismo.</p>`}
+          }).join('') : `<p class="text-zinc-500 text-xs">0</p>`}
         </div>
       `;
     }
@@ -3367,7 +3463,7 @@
         return true;
       });
 
-      if (countEl) countEl.textContent = `${filteredBands.length} ${filteredBands.length === 1 ? 'banda' : 'bandas'}`;
+      if (countEl) countEl.textContent = `${filteredBands.length}`;
 
       listEl.innerHTML = filteredBands.length ? filteredBands.map((b) => {
         const bStyles = Array.isArray(b.styles) ? b.styles : (b.style ? [b.style] : []);
@@ -3378,7 +3474,7 @@
           : 'bg-zinc-800 text-zinc-300 border-zinc-700';
 
         return `
-          <div onclick="openBandProfile('${escapeHtml(b.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer flex items-start gap-3">
+          <div onclick="openBandProfile('${escapeHtml(b.id)}')" class="p-3.5 hover:bg-[#151822] transition cursor-pointer flex items-start gap-3 min-w-0">
             <div class="w-12 h-12 rounded-xl bg-[#0b0d12] border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0 font-mono text-xs font-bold text-amber-400">
               ${b.photoUrl
                 ? `<img src="${escapeHtml(b.photoUrl)}" alt="${escapeHtml(b.name)}" class="w-full h-full object-cover" />`
@@ -3386,21 +3482,21 @@
               }
             </div>
             <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border ${stClass}">${escapeHtml(b.status || 'ACTIVA')}</span>
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border shrink-0 ${stClass}">${escapeHtml(b.status || 'ACTIVA')}</span>
                 <span class="font-mono text-[10px] text-amber-400 truncate">${escapeHtml(bStyles.join(' · '))}</span>
               </div>
               <h3 class="font-display text-sm font-bold text-zinc-100 truncate">${escapeHtml(b.name)}</h3>
               <p class="text-[11px] font-mono text-zinc-300 truncate">${escapeHtml(b.level || 'Intermedio')} · ${escapeHtml(formatRehearsalSummary(b))}</p>
-              <p class="text-xs text-zinc-400 line-clamp-1">${escapeHtml(b.tagline || '')}</p>
-              <div class="pt-0.5 flex items-center justify-between text-[11px] text-zinc-500">
+              <p class="text-xs text-zinc-400 line-clamp-1 break-words">${escapeHtml(b.tagline || '')}</p>
+              <div class="pt-0.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500 min-w-0">
                 <span class="truncate">${escapeHtml(b.zone || '')}</span>
-                <span class="text-amber-400 font-semibold shrink-0">Abrir ficha →</span>
+                <span class="text-amber-400 font-semibold shrink-0">→</span>
               </div>
             </div>
           </div>
         `;
-      }).join('') : `<div class="p-5 text-xs text-zinc-400 text-center">No hay bandas con esos criterios.</div>`;
+      }).join('') : `<div class="p-5 text-xs text-zinc-400 text-center">0</div>`;
 
       if (selectedBandDetailId) {
         renderDedicatedBandView();
@@ -3641,15 +3737,24 @@
         try {
           if (gateFormMode === 'register') {
             const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            const cleanName = name || email.split('@')[0];
             const memberCode = buildUniqueMemberCode(cred.user.uid);
             await setDoc(doc(db, 'users', cred.user.uid), {
               uid: cred.user.uid,
               memberCode,
               email,
               contactEmail: email,
-              name: name || email.split('@')[0],
-              alias: (name || email.split('@')[0]).split(/\s+/)[0],
+              name: cleanName,
+              alias: cleanName.split(/\s+/)[0],
+              instrument: 'Guitarra eléctrica',
+              zone: '',
+              stylesList: [],
+              styles: '',
+              influences: '',
+              photoUrl: '',
+              bio: '',
               language: currentLang,
+              createdAt: serverTimestamp(),
               updatedAt: serverTimestamp()
             }, { merge: true });
             if (name) {
@@ -3689,7 +3794,7 @@
 
       document.getElementById('sendPrivateMessageForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!requireAuthenticated('Enviar mensaje') || !activeConversationId) return;
+        if (!requireAuthenticated(t('sendBtn')) || !activeConversationId) return;
         const input = document.getElementById('privateMessageInput');
         const text = (input?.value || '').trim();
         if (!text) return;
@@ -3726,19 +3831,17 @@
       });
 
       document.getElementById('editPhotoFileInput')?.addEventListener('change', async (e) => {
-        if (!requireAuthenticated('Subir foto')) return;
+        if (!requireAuthenticated('Foto')) return;
         const file = e.target?.files?.[0];
         if (!file) return;
         const hintEl = document.getElementById('photoUploadStatusHint');
         const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
 
         if (file.size > 8 * 1024 * 1024) {
-          return showAppNotice(`La imagen pesa ${sizeMb} MB. El máximo recomendado es 8 MB.`);
+          return showAppNotice(`${sizeMb} MB`);
         }
         if (hintEl) {
-          hintEl.textContent = file.size > 2 * 1024 * 1024
-            ? `Imagen grande (${sizeMb} MB): optimizando para móvil...`
-            : 'Optimizando imagen...';
+          hintEl.textContent = `${sizeMb} MB`;
           hintEl.classList.remove('hidden');
         }
         try {
@@ -3747,11 +3850,11 @@
           document.getElementById('editPhotoUrlInput').value = compressed;
           updateAccountHeaderCard();
           if (hintEl) {
-            hintEl.textContent = 'Foto lista. Pulsa "Guardar perfil" para aplicar.';
+            hintEl.textContent = t('saveProfileBtn');
           }
         } catch (_) {
           if (hintEl) hintEl.classList.add('hidden');
-          showAppNotice('No se pudo procesar la imagen seleccionada.');
+          showAppNotice('Error');
         }
       });
 
@@ -3761,10 +3864,10 @@
       });
 
       document.getElementById('newBandPhotoFile')?.addEventListener('change', async (e) => {
-        if (!requireAuthenticated('Subir foto banda')) return;
+        if (!requireAuthenticated('Foto')) return;
         const file = e.target?.files?.[0];
         if (!file) return;
-        if (file.size > 8 * 1024 * 1024) return showAppNotice('La foto de banda supera los 8 MB.');
+        if (file.size > 8 * 1024 * 1024) return showAppNotice('8 MB max');
         newBandTempPhotoUrl = await compressImageToDataUrl(file, 360, 200, 0.75);
         document.getElementById('newBandPhotoUrl').value = newBandTempPhotoUrl;
         document.getElementById('newBandPhotoPreview').innerHTML = `<img src="${escapeHtml(newBandTempPhotoUrl)}" class="w-full h-full object-cover" />`;
@@ -3778,10 +3881,10 @@
       });
 
       document.getElementById('editBandPhotoFile')?.addEventListener('change', async (e) => {
-        if (!requireAuthenticated('Subir foto banda')) return;
+        if (!requireAuthenticated('Foto')) return;
         const file = e.target?.files?.[0];
         if (!file) return;
-        if (file.size > 8 * 1024 * 1024) return showAppNotice('La foto de banda supera los 8 MB.');
+        if (file.size > 8 * 1024 * 1024) return showAppNotice('8 MB max');
         editBandTempPhotoUrl = await compressImageToDataUrl(file, 360, 200, 0.75);
         document.getElementById('editBandPhotoUrl').value = editBandTempPhotoUrl;
         document.getElementById('editBandPhotoPreview').innerHTML = `<img src="${escapeHtml(editBandTempPhotoUrl)}" class="w-full h-full object-cover" />`;
@@ -3796,7 +3899,7 @@
 
       document.getElementById('editAccountInfoForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!requireAuthenticated('Guardar perfil')) return;
+        if (!requireAuthenticated(t('saveProfileBtn'))) return;
         const rStyles = resolveSelectedValues(selectedProfileStyles, customProfileStyleText);
         const memberCode = activeUser.memberCode || buildUniqueMemberCode(firebaseUser.uid);
 
@@ -3837,7 +3940,7 @@
 
         document.getElementById('photoUploadStatusHint')?.classList.add('hidden');
         updateAccountHeaderCard();
-        showAppNotice('Perfil actualizado y guardado.');
+        showAppNotice('✓');
       });
 
       document.getElementById('editBandForm')?.addEventListener('submit', async (e) => {
@@ -3849,7 +3952,7 @@
         const rehearsalFlexible = Boolean(document.getElementById('editBandFlexible')?.checked);
         const level = document.getElementById('editBandLevel')?.value || 'Intermedio';
         if (!rehearsalDays.length && !rehearsalFlexible) {
-          return showAppNotice('Selecciona al menos un día de ensayo o marca flexibilidad.');
+          return showAppNotice(t('filterDaysLabel'));
         }
 
         const linksCheck = validateBandLinksObject({
@@ -3859,12 +3962,12 @@
           spotify: document.getElementById('editBandSpotify')?.value || ''
         });
         if (!linksCheck.valid) {
-          return showAppNotice(`El enlace de ${linksCheck.field} no es válido. Revisa el dominio.`);
+          return showAppNotice(linksCheck.field);
         }
 
         const ebStyles = resolveSelectedValues(selectedEditBandStyles, customEditBandStyleText);
         if (!ebStyles.length) {
-          return showAppNotice('Selecciona al menos un estilo para la banda.');
+          return showAppNotice(t('filterStylesLabel'));
         }
 
         try {
@@ -3890,14 +3993,14 @@
           editingBandId = null;
           editBandTempPhotoUrl = '';
           document.getElementById('editBandForm')?.classList.add('hidden');
-          showAppNotice('Información de la banda actualizada.');
+          showAppNotice('✓');
         } catch (err) {
           showAppNotice(formatFirebaseError(err));
         }
       });
 
       document.getElementById('btnToggleCreateBand')?.addEventListener('click', () => {
-        if (!requireAuthenticated('Crear banda')) return;
+        if (!requireAuthenticated(t('newBandBtn'))) return;
         document.getElementById('createBandForm')?.classList.toggle('hidden');
       });
       document.getElementById('btnCancelCreateBand')?.addEventListener('click', () => {
@@ -3905,14 +4008,14 @@
       });
       document.getElementById('createBandForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!requireAuthenticated('Crear banda')) return;
+        if (!requireAuthenticated(t('newBandBtn'))) return;
 
         const rehearsalDays = getCheckedDays('newBand');
         const rehearsalTimeSlot = (document.getElementById('newBandTimeSlot')?.value || '').trim();
         const rehearsalFlexible = Boolean(document.getElementById('newBandFlexible')?.checked);
         const level = document.getElementById('newBandLevel')?.value || 'Intermedio';
         if (!rehearsalDays.length && !rehearsalFlexible) {
-          return showAppNotice('Selecciona al menos un día de ensayo o marca flexibilidad.');
+          return showAppNotice(t('filterDaysLabel'));
         }
 
         const linksCheck = validateBandLinksObject({
@@ -3922,12 +4025,12 @@
           spotify: document.getElementById('newBandSpotify')?.value || ''
         });
         if (!linksCheck.valid) {
-          return showAppNotice(`El enlace de ${linksCheck.field} no es válido. Revisa el dominio.`);
+          return showAppNotice(linksCheck.field);
         }
 
         const nbStyles = resolveSelectedValues(selectedNewBandStyles, customNewBandStyleText);
         if (!nbStyles.length) {
-          return showAppNotice('Selecciona al menos un estilo para la banda.');
+          return showAppNotice(t('filterStylesLabel'));
         }
 
         try {
@@ -3962,7 +4065,7 @@
           customNewBandStyleText = '';
           renderMultiSelectControls();
           document.getElementById('createBandForm')?.classList.add('hidden');
-          showAppNotice('Banda creada correctamente.');
+          showAppNotice('✓');
         } catch (err) {
           showAppNotice(formatFirebaseError(err));
         }
@@ -3970,7 +4073,7 @@
 
       document.getElementById('quickPublishForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!requireAuthenticated('Publicar anuncio')) return;
+        if (!requireAuthenticated(t('publishBtn'))) return;
         const pubType = document.getElementById('pubType')?.value || 'Buscar banda';
         const pubStatus = document.getElementById('pubStatus')?.value || 'open';
         const level = document.getElementById('pubLevel')?.value || 'Intermedio';
@@ -3979,13 +4082,13 @@
         const rehearsalDays = getCheckedDays('pub');
 
         if (!rehearsalDays.length && !rehearsalFlexible) {
-          return showAppNotice('Selecciona al menos un día de ensayo o marca flexibilidad.');
+          return showAppNotice(t('filterDaysLabel'));
         }
 
         const rInst = resolveSelectedValues(selectedPublishInstruments, customPublishInstrumentText);
         const rStyles = resolveSelectedValues(selectedPublishStyles, customPublishStyleText);
-        if (!rInst.length) return showAppNotice('Selecciona al menos un instrumento.');
-        if (!rStyles.length) return showAppNotice('Selecciona al menos un estilo.');
+        if (!rInst.length) return showAppNotice(t('filterInstrumentsLabel'));
+        if (!rStyles.length) return showAppNotice(t('filterStylesLabel'));
 
         let bandId = '';
         let bandName = '';
@@ -4001,7 +4104,7 @@
             const myBands = getUserBands();
             const bandObj = myBands.find((b) => b.id === selectedBandId);
             if (!bandObj) {
-              return showAppNotice('Selecciona una banda válida o "Proyecto en formación".');
+              return showAppNotice(t('tabBands'));
             }
             bandId = bandObj.id;
             bandName = bandObj.name;
@@ -4035,13 +4138,13 @@
           if (editingAdId) {
             await updateDoc(doc(db, 'ads', editingAdId), payload);
             editingAdId = null;
-            showAppNotice('Anuncio actualizado.');
+            showAppNotice('✓');
           } else {
             await addDoc(collection(db, 'ads'), {
               ...payload,
               createdAt: serverTimestamp()
             });
-            showAppNotice('Anuncio publicado.');
+            showAppNotice('✓');
           }
 
           e.target.reset();
@@ -4052,6 +4155,7 @@
           customPublishStyleText = '';
           renderMultiSelectControls();
           syncPublishBandSelector();
+          applyTranslations();
           window.switchTab('explore');
         } catch (err) {
           showAppNotice(formatFirebaseError(err));
