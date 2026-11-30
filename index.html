@@ -64,6 +64,14 @@
           <span>Continuar con Google</span>
         </button>
 
+        <button
+          id="gateGuestEnter"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#14171f] hover:bg-[#191d28] text-amber-300 border border-amber-500/35 text-xs font-semibold transition cursor-pointer"
+        >
+          Entrar como invitado (solo lectura)
+        </button>
+
         <div class="flex items-center gap-2 text-[10px] font-mono text-zinc-500 uppercase">
           <span class="h-px flex-1 bg-zinc-800"></span>
           <span>o con correo</span>
@@ -87,7 +95,7 @@
     </div>
   </div>
 
-  <!-- Aplicación principal (oculta hasta iniciar sesión) -->
+  <!-- Aplicación principal (oculta hasta iniciar sesión o entrar como invitado) -->
   <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col border-x border-zinc-800/80 bg-[#0c0e13]/95 shadow-2xl">
     <!-- Cabecera fija superior -->
     <header class="sticky top-0 z-30 bg-[#0c0e13]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 pt-3 pb-2.5 space-y-2.5">
@@ -229,6 +237,14 @@
         </div>
       </div>
     </header>
+
+    <!-- Banner invitado -->
+    <div id="guestReadOnlyBanner" class="hidden mx-4 mt-3 px-3 py-2 rounded-xl bg-[#141720] border border-amber-500/35 text-[11px] text-zinc-200 flex items-center justify-between gap-2">
+      <span>Modo invitado (solo lectura). Inicia sesión para publicar, chatear o editar.</span>
+      <button type="button" onclick="exitGuestToAuthGate()" class="font-mono text-[10px] px-2 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold shrink-0 cursor-pointer">
+        Iniciar sesión
+      </button>
+    </div>
 
     <!-- Barra de avisos -->
     <div id="appNoticeBar" class="hidden mx-4 mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between gap-2">
@@ -967,6 +983,7 @@
     ];
 
     let firebaseUser = null;
+    let isGuestMode = false;
     let bands = [];
     let ads = [];
     let conversations = [];
@@ -1028,6 +1045,41 @@
     let customProfileStyleText = '';
     let gateFormMode = 'login';
 
+    function requireAuthenticated(actionLabel = 'realizar esta acción') {
+      if (firebaseUser && !isGuestMode) return true;
+      showAppNotice(`Inicia sesión para ${actionLabel}. El modo invitado es de solo lectura.`);
+      return false;
+    }
+
+    function updateGuestUiState() {
+      const guestActive = Boolean(isGuestMode && !firebaseUser);
+      document.getElementById('guestReadOnlyBanner')?.classList.toggle('hidden', !guestActive);
+
+      const statusPill = document.getElementById('accountStatusPill');
+      if (statusPill) {
+        if (firebaseUser) {
+          statusPill.textContent = 'CONECTADO';
+          statusPill.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else if (guestActive) {
+          statusPill.textContent = 'INVITADO · LECTURA';
+          statusPill.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+      }
+
+      const signOutBtn = document.getElementById('btnSignOut');
+      if (signOutBtn) {
+        signOutBtn.textContent = guestActive ? 'Iniciar sesión' : 'Cerrar sesión';
+      }
+    }
+
+    window.exitGuestToAuthGate = function exitGuestToAuthGate() {
+      isGuestMode = false;
+      stopFirestoreListeners();
+      updateGuestUiState();
+      setAuthGateVisible(false);
+      window.switchTab('explore');
+    };
+
     function formatRelativeTime(ts) {
       if (!ts) return 'Ahora';
       const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
@@ -1065,14 +1117,19 @@
       });
     }
 
-    function setAuthGateVisible(isLoggedIn) {
+    function setAuthGateVisible(hasSessionOrGuest) {
       const gate = document.getElementById('authGateScreen');
       const shell = document.getElementById('appShell');
-      if (gate) gate.classList.toggle('hidden', isLoggedIn);
-      if (shell) shell.classList.toggle('hidden', !isLoggedIn);
+      if (gate) gate.classList.toggle('hidden', hasSessionOrGuest);
+      if (shell) shell.classList.toggle('hidden', !hasSessionOrGuest);
     }
 
     window.switchTab = function switchTab(tabName) {
+      if (isGuestMode && !firebaseUser && (tabName === 'publish' || tabName === 'messages')) {
+        requireAuthenticated(tabName === 'publish' ? 'publicar un anuncio' : 'ver mensajes privados');
+        return;
+      }
+
       const views = {
         explore: document.getElementById('viewExplore'),
         community: document.getElementById('viewCommunity'),
@@ -1420,6 +1477,7 @@
     };
 
     window.startEditBand = function startEditBand(bandId) {
+      if (!requireAuthenticated('editar una banda')) return;
       const band = bands.find((b) => b.id === bandId);
       if (!band) return;
       editingBandId = bandId;
@@ -1458,7 +1516,7 @@
     };
 
     window.sendBandMemberInvitation = async function sendBandMemberInvitation(bandId) {
-      if (!firebaseUser) return;
+      if (!requireAuthenticated('invitar músicos')) return;
       const band = bands.find((b) => b.id === bandId);
       if (!band) return;
 
@@ -1513,7 +1571,7 @@
     };
 
     window.respondBandInvitation = async function respondBandInvitation(invId, accept) {
-      if (!firebaseUser) return;
+      if (!requireAuthenticated('responder a invitaciones')) return;
       const inv = pendingInvitations.find((item) => item.id === invId);
       if (!inv) return;
 
@@ -1547,7 +1605,7 @@
       const dot1 = document.getElementById('accountInvitesDot');
       const dot2 = document.getElementById('tabAccountInviteDot');
 
-      const hasInvites = pendingInvitations.length > 0;
+      const hasInvites = Boolean(firebaseUser && pendingInvitations.length > 0);
       if (dot1) dot1.classList.toggle('hidden', !hasInvites);
       if (dot2) dot2.classList.toggle('hidden', !hasInvites);
 
@@ -1618,7 +1676,7 @@
     }
 
     window.deleteOwnAd = async function deleteOwnAd(adId) {
-      if (!firebaseUser) return;
+      if (!requireAuthenticated('borrar un anuncio')) return;
       try {
         await deleteDoc(doc(db, 'ads', adId));
         showAppNotice('Anuncio eliminado.');
@@ -1651,7 +1709,7 @@
         bio: ''
       };
 
-      if (peerInfo.uid) {
+      if (peerInfo.uid && firebaseUser) {
         try {
           const snap = await getDoc(doc(db, 'users', peerInfo.uid));
           if (snap.exists()) {
@@ -1766,7 +1824,7 @@
     };
 
     window.startOrOpenPrivateChatFromAd = async function startOrOpenPrivateChatFromAd(adId) {
-      if (!firebaseUser) return showAppNotice('Inicia sesión para enviar un mensaje.');
+      if (!requireAuthenticated('enviar un mensaje privado')) return;
       const ad = ads.find((item) => item.id === adId);
       if (!ad) return showAppNotice('No se encontró el anuncio.');
 
@@ -1805,7 +1863,7 @@
     };
 
     window.openPrivateThread = async function openPrivateThread(convId) {
-      if (!firebaseUser) return;
+      if (!requireAuthenticated('abrir un chat privado')) return;
       activeConversationId = convId;
       isPeerProfileOpen = false;
       renderPeerReadOnlyProfileCard();
@@ -1896,7 +1954,12 @@
       const listEl = document.getElementById('conversationsList');
       const badgeEl = document.getElementById('unreadMessagesBadge');
       const redDotEl = document.getElementById('messagesRedDot');
-      if (!firebaseUser) return;
+      if (!firebaseUser) {
+        if (redDotEl) redDotEl.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (listEl) listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-400">Inicia sesión para ver tus mensajes privados.</div>`;
+        return;
+      }
 
       const sorted = [...conversations].sort((a, b) => {
         const ta = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
@@ -1945,13 +2008,20 @@
     function updateAccountHeaderCard() {
       const uidLabel = document.getElementById('authUidLabel');
       const codeLabel = document.getElementById('myUniqueCodeLabel');
-      const codeValue = activeUser.memberCode || (firebaseUser ? buildUniqueMemberCode(firebaseUser.uid) : 'MM-0000-0000');
-      if (uidLabel && firebaseUser) uidLabel.textContent = `UID: ${firebaseUser.uid.slice(0, 12)}...`;
+      const codeValue = firebaseUser
+        ? (activeUser.memberCode || buildUniqueMemberCode(firebaseUser.uid))
+        : 'MODO INVITADO';
+      if (uidLabel) {
+        uidLabel.textContent = firebaseUser ? `UID: ${firebaseUser.uid.slice(0, 12)}...` : 'Sesión: Invitado (sin cuenta)';
+      }
       if (codeLabel) codeLabel.textContent = codeValue;
 
-      const stylesSummary = (activeUser.stylesList && activeUser.stylesList.length)
-        ? activeUser.stylesList.join(' · ')
-        : (activeUser.styles || 'Sin estilos');
+      const guestUserObj = { name: 'Invitado', photoUrl: '' };
+      const displayUser = firebaseUser ? activeUser : guestUserObj;
+
+      const stylesSummary = firebaseUser
+        ? ((activeUser.stylesList && activeUser.stylesList.length) ? activeUser.stylesList.join(' · ') : (activeUser.styles || 'Sin estilos'))
+        : 'Solo lectura · Inicia sesión para editar';
 
       const nameEl = document.getElementById('accountDisplayName');
       const metaEl = document.getElementById('accountDisplayMeta');
@@ -1961,21 +2031,27 @@
       const profileAvatar = document.getElementById('accountProfileAvatarBox');
       const editAvatar = document.getElementById('editPhotoPreviewSmall');
 
-      if (nameEl) nameEl.textContent = `${activeUser.name} · ${activeUser.alias}`;
+      if (nameEl) {
+        nameEl.textContent = firebaseUser ? `${activeUser.name} · ${activeUser.alias}` : 'Modo invitado';
+      }
       if (metaEl) {
-        const bioPart = activeUser.bio ? ` · ${activeUser.bio}` : '';
-        metaEl.textContent = `${activeUser.instrument} · ${activeUser.zone} · ${stylesSummary}${bioPart}`;
+        const bioPart = firebaseUser && activeUser.bio ? ` · ${activeUser.bio}` : '';
+        metaEl.textContent = firebaseUser
+          ? `${activeUser.instrument} · ${activeUser.zone} · ${stylesSummary}${bioPart}`
+          : stylesSummary;
       }
       if (infEl) {
-        infEl.textContent = activeUser.influences ? `Influencias: ${activeUser.influences}` : 'Influencias: sin especificar';
+        infEl.textContent = firebaseUser
+          ? (activeUser.influences ? `Influencias: ${activeUser.influences}` : 'Influencias: sin especificar')
+          : 'Explora anuncios y bandas libremente';
       }
-      if (shortcutLabel) shortcutLabel.textContent = activeUser.alias || activeUser.name || 'Cuenta';
-      if (shortcutAvatar) shortcutAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-[9px]');
-      if (profileAvatar) profileAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-sm');
-      if (editAvatar) editAvatar.innerHTML = renderUserAvatarContent(activeUser, 'text-xs');
+      if (shortcutLabel) shortcutLabel.textContent = firebaseUser ? (activeUser.alias || activeUser.name || 'Cuenta') : 'Invitado';
+      if (shortcutAvatar) shortcutAvatar.innerHTML = renderUserAvatarContent(displayUser, 'text-[9px]');
+      if (profileAvatar) profileAvatar.innerHTML = renderUserAvatarContent(displayUser, 'text-sm');
+      if (editAvatar) editAvatar.innerHTML = renderUserAvatarContent(displayUser, 'text-xs');
 
       const myBands = getUserBands();
-      const myAds = firebaseUser ? ads.filter((a) => (a.authorUid || a.ownerUid) === firebaseUser.uid) : ads;
+      const myAds = firebaseUser ? ads.filter((a) => (a.authorUid || a.ownerUid) === firebaseUser.uid) : [];
       const adsCountEl = document.getElementById('accountAdsCount');
       const myBandsCountEl = document.getElementById('accountMyBandsCount');
       if (adsCountEl) adsCountEl.textContent = String(myAds.length);
@@ -1983,37 +2059,42 @@
 
       const myBandsBox = document.getElementById('myBandsList');
       if (myBandsBox) {
-        myBandsBox.innerHTML = myBands.length ? myBands.map((b) => `
-          <div class="p-3 flex items-center justify-between gap-2 hover:bg-[#141822]">
-            <div class="min-w-0">
-              <p class="font-display font-bold text-zinc-100 truncate">${escapeHtml(b.name)}</p>
-              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(Array.isArray(b.styles) ? b.styles.join(' · ') : (b.style || ''))} · ${escapeHtml(b.zone)}</p>
+        if (!firebaseUser) {
+          myBandsBox.innerHTML = `<div class="p-3 text-zinc-500 text-center">Inicia sesión para gestionar tus bandas.</div>`;
+        } else {
+          myBandsBox.innerHTML = myBands.length ? myBands.map((b) => `
+            <div class="p-3 flex items-center justify-between gap-2 hover:bg-[#141822]">
+              <div class="min-w-0">
+                <p class="font-display font-bold text-zinc-100 truncate">${escapeHtml(b.name)}</p>
+                <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(Array.isArray(b.styles) ? b.styles.join(' · ') : (b.style || ''))} · ${escapeHtml(b.zone)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="startEditBand('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer">
+                  Editar
+                </button>
+                <button type="button" onclick="openBandProfile('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-semibold cursor-pointer">
+                  Ver
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="startEditBand('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer">
-                Editar
-              </button>
-              <button type="button" onclick="openBandProfile('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-semibold cursor-pointer">
-                Ver
-              </button>
-            </div>
-          </div>
-        `).join('') : `<div class="p-3 text-zinc-500 text-center">Aún no figuras en ninguna banda. Puedes crear una en la pestaña Bandas.</div>`;
+          `).join('') : `<div class="p-3 text-zinc-500 text-center">Aún no figuras en ninguna banda. Puedes crear una en la pestaña Bandas.</div>`;
+        }
       }
 
       const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-      setVal('editAccName', activeUser.name);
-      setVal('editAccAlias', activeUser.alias);
-      setVal('editAccZone', activeUser.zone);
-      setVal('editAccInfluences', activeUser.influences);
-      setVal('editAccContactEmail', activeUser.contactEmail || activeUser.email || firebaseUser?.email || '');
-      setVal('editAccBio', activeUser.bio);
-      setVal('editPhotoUrlInput', activeUser.photoUrl);
+      setVal('editAccName', firebaseUser ? activeUser.name : '');
+      setVal('editAccAlias', firebaseUser ? activeUser.alias : '');
+      setVal('editAccZone', firebaseUser ? activeUser.zone : '');
+      setVal('editAccInfluences', firebaseUser ? activeUser.influences : '');
+      setVal('editAccContactEmail', firebaseUser ? (activeUser.contactEmail || activeUser.email || '') : '');
+      setVal('editAccBio', firebaseUser ? activeUser.bio : '');
+      setVal('editPhotoUrlInput', firebaseUser ? activeUser.photoUrl : '');
 
       populateInstrumentSelect();
     }
 
     window.clearAccountPhoto = function clearAccountPhoto() {
+      if (!requireAuthenticated('cambiar la foto de perfil')) return;
       activeUser.photoUrl = '';
       const f = document.getElementById('editPhotoFileInput');
       if (f) f.value = '';
@@ -2287,23 +2368,38 @@
       isPeerProfileOpen = false;
     }
 
-    function startFirestoreListeners(uid) {
-      stopFirestoreListeners();
+    function startPublicCatalogListeners() {
+      if (!unsubAds) {
+        unsubAds = onSnapshot(
+          query(collection(db, 'ads'), orderBy('createdAt', 'desc')),
+          (snap) => {
+            ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            updateAccountHeaderCard();
+            renderFeed();
+            renderBandsSection();
+          },
+          () => {}
+        );
+      }
 
-      unsubAds = onSnapshot(query(collection(db, 'ads'), orderBy('createdAt', 'desc')), (snap) => {
-        ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        updateAccountHeaderCard();
-        renderFeed();
-        renderBandsSection();
-      });
+      if (!unsubBands) {
+        unsubBands = onSnapshot(
+          collection(db, 'bands'),
+          (snap) => {
+            bands = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            updateAccountHeaderCard();
+            renderBandsSection();
+            syncPublishBandSelector();
+            if (isPeerProfileOpen) renderPeerReadOnlyProfileCard();
+          },
+          () => {}
+        );
+      }
+    }
 
-      unsubBands = onSnapshot(collection(db, 'bands'), (snap) => {
-        bands = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        updateAccountHeaderCard();
-        renderBandsSection();
-        syncPublishBandSelector();
-        if (isPeerProfileOpen) renderPeerReadOnlyProfileCard();
-      });
+    function startPrivateUserListeners(uid) {
+      if (unsubConversations) { unsubConversations(); unsubConversations = null; }
+      if (unsubInvitations) { unsubInvitations(); unsubInvitations = null; }
 
       const invQuery = query(
         collection(db, 'bandInvitations'),
@@ -2311,35 +2407,43 @@
         where('status', '==', 'pending')
       );
 
-      unsubInvitations = onSnapshot(invQuery, (snap) => {
-        pendingInvitations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderPendingInvitationsCard();
-      });
+      unsubInvitations = onSnapshot(
+        invQuery,
+        (snap) => {
+          pendingInvitations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderPendingInvitationsCard();
+        },
+        () => {}
+      );
 
       const convQuery = query(
         collection(db, 'conversations'),
         where('participants', 'array-contains', uid)
       );
 
-      unsubConversations = onSnapshot(convQuery, (snap) => {
-        conversations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderConversationsInbox();
+      unsubConversations = onSnapshot(
+        convQuery,
+        (snap) => {
+          conversations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderConversationsInbox();
 
-        if (activeConversationId) {
-          const activeConv = conversations.find((c) => c.id === activeConversationId);
-          if (activeConv) {
-            const peerInfo = getPeerInfoFromConversation(activeConv);
-            const nameEl = document.getElementById('threadPeerName');
-            if (nameEl && (!currentPeerProfile || !currentPeerProfile.uid)) {
-              nameEl.textContent = peerInfo.name;
-            }
-            if (Array.isArray(activeConv.unreadBy) && activeConv.unreadBy.includes(uid)) {
-              const nextUnread = activeConv.unreadBy.filter((id) => id !== uid);
-              updateDoc(doc(db, 'conversations', activeConversationId), { unreadBy: nextUnread }).catch(() => {});
+          if (activeConversationId) {
+            const activeConv = conversations.find((c) => c.id === activeConversationId);
+            if (activeConv) {
+              const peerInfo = getPeerInfoFromConversation(activeConv);
+              const nameEl = document.getElementById('threadPeerName');
+              if (nameEl && (!currentPeerProfile || !currentPeerProfile.uid)) {
+                nameEl.textContent = peerInfo.name;
+              }
+              if (Array.isArray(activeConv.unreadBy) && activeConv.unreadBy.includes(uid)) {
+                const nextUnread = activeConv.unreadBy.filter((id) => id !== uid);
+                updateDoc(doc(db, 'conversations', activeConversationId), { unreadBy: nextUnread }).catch(() => {});
+              }
             }
           }
-        }
-      });
+        },
+        () => {}
+      );
     }
 
     onValue(ref(rtdb, 'presence'), (snap) => {
@@ -2347,19 +2451,31 @@
       const onlineCount = Object.values(val).filter((u) => u && u.online).length;
       const badge = document.getElementById('liveSyncBadge');
       if (badge) badge.textContent = `LIVE · ${onlineCount}`;
-    });
+    }, () => {});
 
     onAuthStateChanged(auth, async (user) => {
       firebaseUser = user;
       if (!user) {
         stopFirestoreListeners();
-        setAuthGateVisible(false);
+        if (isGuestMode) {
+          startPublicCatalogListeners();
+          updateGuestUiState();
+          updateAccountHeaderCard();
+          renderPendingInvitationsCard();
+          renderConversationsInbox();
+          setAuthGateVisible(true);
+        } else {
+          setAuthGateVisible(false);
+        }
         return;
       }
 
+      isGuestMode = false;
       clearGateError();
       setAuthGateVisible(true);
-      startFirestoreListeners(user.uid);
+      updateGuestUiState();
+      startPublicCatalogListeners();
+      startPrivateUserListeners(user.uid);
 
       const baseName = user.displayName || user.email?.split('@')[0] || 'Músico';
       const generatedCode = buildUniqueMemberCode(user.uid);
@@ -2459,7 +2575,7 @@
       });
 
       document.getElementById('btnSeedDemoData')?.addEventListener('click', async () => {
-        if (!firebaseUser) return showAppNotice('Inicia sesión primero para cargar la base inicial.');
+        if (!requireAuthenticated('cargar la base inicial')) return;
         for (const b of SEED_BANDS) {
           await addDoc(collection(db, 'bands'), { ...b, ownerUid: firebaseUser.uid, memberUids: [firebaseUser.uid], createdAt: serverTimestamp() });
         }
@@ -2472,10 +2588,24 @@
       document.getElementById('gateGoogleSignIn')?.addEventListener('click', async () => {
         clearGateError();
         try {
+          isGuestMode = false;
           await signInWithPopup(auth, googleProvider);
         } catch (err) {
           showGateError(`Error al entrar con Google: ${err.message}`);
         }
+      });
+
+      document.getElementById('gateGuestEnter')?.addEventListener('click', () => {
+        clearGateError();
+        isGuestMode = true;
+        firebaseUser = null;
+        startPublicCatalogListeners();
+        updateGuestUiState();
+        updateAccountHeaderCard();
+        renderPendingInvitationsCard();
+        renderConversationsInbox();
+        window.switchTab('explore');
+        setAuthGateVisible(true);
       });
 
       document.querySelectorAll('.gate-auth-btn').forEach((btn) => {
@@ -2489,6 +2619,7 @@
         const pass = document.getElementById('gatePasswordInput')?.value || '';
         const name = (document.getElementById('gateNameInput')?.value || '').trim();
         try {
+          isGuestMode = false;
           if (gateFormMode === 'register') {
             const cred = await createUserWithEmailAndPassword(auth, email, pass);
             const memberCode = buildUniqueMemberCode(cred.user.uid);
@@ -2514,7 +2645,12 @@
 
       document.getElementById('btnSignOut')?.addEventListener('click', async (e) => {
         e.preventDefault();
+        if (isGuestMode && !firebaseUser) {
+          window.exitGuestToAuthGate();
+          return;
+        }
         const currentUid = firebaseUser?.uid || auth.currentUser?.uid;
+        isGuestMode = false;
         stopFirestoreListeners();
         try {
           if (currentUid) {
@@ -2525,6 +2661,7 @@
           showGateError(`Aviso al cerrar sesión: ${err.message}`);
         } finally {
           firebaseUser = null;
+          updateGuestUiState();
           setAuthGateVisible(false);
           window.switchTab('explore');
         }
@@ -2532,7 +2669,7 @@
 
       document.getElementById('sendPrivateMessageForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!firebaseUser || !activeConversationId) return;
+        if (!requireAuthenticated('enviar un mensaje privado') || !activeConversationId) return;
         const input = document.getElementById('privateMessageInput');
         const text = (input?.value || '').trim();
         if (!text) return;
@@ -2569,6 +2706,10 @@
       });
 
       document.getElementById('editPhotoFileInput')?.addEventListener('change', async (e) => {
+        if (!requireAuthenticated('subir foto de perfil')) {
+          e.target.value = '';
+          return;
+        }
         const file = e.target?.files?.[0];
         if (!file) return;
         const compressed = await compressImageToDataUrl(file, 160, 160, 0.72);
@@ -2578,13 +2719,14 @@
       });
 
       document.getElementById('editPhotoUrlInput')?.addEventListener('input', (e) => {
+        if (!firebaseUser) return;
         activeUser.photoUrl = (e.target.value || '').trim();
         updateAccountHeaderCard();
       });
 
       document.getElementById('editAccountInfoForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!firebaseUser) return showAppNotice('Inicia sesión para guardar tu perfil.');
+        if (!requireAuthenticated('guardar tu perfil')) return;
         const rStyles = resolveSelectedValues(selectedProfileStyles, customProfileStyleText);
         const memberCode = activeUser.memberCode || buildUniqueMemberCode(firebaseUser.uid);
 
@@ -2628,7 +2770,7 @@
 
       document.getElementById('editBandForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!firebaseUser || !editingBandId) return;
+        if (!requireAuthenticated('editar una banda') || !editingBandId) return;
 
         const ebStyles = resolveSelectedValues(selectedEditBandStyles, customEditBandStyleText);
         const stylesFinal = ebStyles.length ? ebStyles : ['Rock Alternativo'];
@@ -2663,7 +2805,7 @@
       });
 
       document.getElementById('btnToggleCreateBand')?.addEventListener('click', () => {
-        if (!firebaseUser) return showAppNotice('Inicia sesión primero para crear una banda.');
+        if (!requireAuthenticated('crear una banda')) return;
         document.getElementById('createBandForm')?.classList.toggle('hidden');
       });
       document.getElementById('btnCancelCreateBand')?.addEventListener('click', () => {
@@ -2671,7 +2813,7 @@
       });
       document.getElementById('createBandForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!firebaseUser) return showAppNotice('Inicia sesión primero.');
+        if (!requireAuthenticated('crear una banda')) return;
         const nbStyles = resolveSelectedValues(selectedNewBandStyles, customNewBandStyleText);
         const stylesFinal = nbStyles.length ? nbStyles : ['Rock Alternativo'];
 
@@ -2707,7 +2849,7 @@
 
       document.getElementById('quickPublishForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!firebaseUser) return showAppNotice('Inicia sesión primero para publicar un anuncio.');
+        if (!requireAuthenticated('publicar un anuncio')) return;
         const pubType = document.getElementById('pubType')?.value || 'Buscar banda';
         const rInst = resolveSelectedValues(selectedPublishInstruments, customPublishInstrumentText);
         const rStyles = resolveSelectedValues(selectedPublishStyles, customPublishStyleText);
@@ -2762,6 +2904,7 @@
       renderMultiSelectControls();
       populateInstrumentSelect();
       syncPublishBandSelector();
+      updateGuestUiState();
     });
   </script>
 </body>
